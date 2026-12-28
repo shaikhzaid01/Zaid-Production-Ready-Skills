@@ -114,18 +114,17 @@ Most agents discover newly installed skills when you open a **new conversation/s
 
 ## What the Audit Output Looks Like
 
-```markdown
-## Production Readiness Audit — Stage 2 (Pre-Launch)
-- Stack detected: Laravel + MySQL + Vite
-- Summary: 14 PASS · 9 MISSING · 3 N/A · 18 DEFER
-
-### Missing (Prioritized)
-| # | Item | Category | Stage | Why It Matters | Proposed Fix |
-|---|---|---|---|---|---|
-| 1 | Rate limiting | Security | 1 | Blocks brute-force login attempts | Add `throttle` middleware on auth routes |
-
-Ready to fix the MISSING items above? Tell me which numbers to apply (or "all Stage 1").
-```
+> **Production Readiness Audit — Stage 2 (Pre-Launch)**
+> - **Stack detected:** Laravel + MySQL + Vite
+> - **Summary:** `14 PASS` · `9 MISSING` · `3 N/A` · `18 DEFER`
+>
+> **Missing (Prioritized)**
+>
+> | # | Item | Category | Stage | Why It Matters | Proposed Fix |
+> |---:|---|---|---:|---|---|
+> | 1 | Rate limiting | Security | 1 | Blocks brute-force login attempts | Add `throttle` middleware on auth routes |
+>
+> *Ready to fix the MISSING items above? Tell me which numbers to apply (or "all Stage 1").*
 
 ---
 
