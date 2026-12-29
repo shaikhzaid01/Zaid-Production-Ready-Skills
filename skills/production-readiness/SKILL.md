@@ -1,15 +1,15 @@
 ---
 name: production-readiness
-version: 2.0.0
+version: 2.1.0
 description: >-
-  Master router for the 136-item production readiness suite (v2.0.0). When
-  called directly, runs a full staged audit across all 5 sibling skills
+  Master router for the 164-item production readiness suite (v2.1.0, Parts 1-6).
+  When called directly, runs a full staged audit across all 5 sibling skills
   (security, reliability, performance, ui-ux, scalability). When the user asks
   for a specific area, loads only that standalone skill. Always audits read-only
   first and asks permission before fixing.
 ---
 
-# Production Readiness Suite — Master Router (v2.0.0, 136 Items)
+# Production Readiness Suite — Master Router (v2.1.0, 164 Items)
 
 ## Routing Rules (Full vs Specific)
 - **Called directly (`production-readiness`, "is this production ready?", launch audit):** Run the **full audit across all 5 categories** for the selected stage (default: **Stage 2 — Pre-Launch** if the user does not specify a stage; keep **Stage 3** items marked `DEFER` unless requested or real traffic justifies them).
@@ -20,11 +20,11 @@ Each sibling skill lives next to this folder (`../<skill-name>/SKILL.md`) and ca
 
 | Category | Skill Name | Path | Items |
 |---|---|---|---:|
-| **Security** | `production-readiness-security` | `../production-readiness-security/SKILL.md` | 35 |
-| **Reliability** | `production-readiness-reliability` | `../production-readiness-reliability/SKILL.md` | 31 |
-| **Performance** | `production-readiness-performance` | `../production-readiness-performance/SKILL.md` | 19 |
-| **UI / UX** | `production-readiness-ui-ux` | `../production-readiness-ui-ux/SKILL.md` | 33 |
-| **Scalability** | `production-readiness-scalability` | `../production-readiness-scalability/SKILL.md` | 18 |
+| **Security** | `production-readiness-security` | `../production-readiness-security/SKILL.md` | 41 |
+| **Reliability** | `production-readiness-reliability` | `../production-readiness-reliability/SKILL.md` | 37 |
+| **Performance** | `production-readiness-performance` | `../production-readiness-performance/SKILL.md` | 23 |
+| **UI / UX** | `production-readiness-ui-ux` | `../production-readiness-ui-ux/SKILL.md` | 39 |
+| **Scalability** | `production-readiness-scalability` | `../production-readiness-scalability/SKILL.md` | 24 |
 
 *If a sibling skill file is missing because only `production-readiness` was installed, tell the user clearly which skill folder is missing instead of guessing its items.*
 
@@ -35,14 +35,14 @@ Each sibling skill lives next to this folder (`../<skill-name>/SKILL.md`) and ca
 1. **Step 1 — Pick Stage:**
    - **Stage 1 — MVP / Day 1:** New app / prototype (Security Stage 1, Backups & Timeouts, basic Performance & UI/UX).
    - **Stage 2 — Pre-Launch (default):** Before shipping to real users (all Stage 1 + Stage 2 items across all 5 skills; defer Stage 3).
-   - **Stage 3 — Scale / Enterprise:** High traffic, strict SLAs, multi-team apps (full audit including heavy scalability & enterprise security).
+   - **Stage 3 — Scale / Enterprise:** High traffic, strict SLAs, multi-team apps (full audit including heavy scalability, DevSecOps, distributed architecture & enterprise security).
 2. **Step 2 — Audit (Read-Only):** Inspect the project and classify each checked item:
    - `PASS` — Properly implemented and verified.
    - `MISSING` — Needed for the selected stage, not present or weak.
    - `N/A` — Does not apply to this stack or feature set.
    - `DEFER` — Belongs to a later stage (avoid over-engineering).
 3. **Step 3 — Ask, Then Fix:** Prioritize `MISSING` items (Security & Backups → Reliability → Performance → UI/UX → Scalability). **Wait for user approval** before editing code, installing packages, changing infrastructure, or running migrations.
-4. **Step 4 — Verify:** After each approved fix, run the relevant check/test and mark manual infra items (WAF, DDoS, CDN, backups, multi-region) as **UNVERIFIED (manual infra step)**.
+4. **Step 4 — Verify:** After each approved fix, run the relevant check/test and mark manual infra items (WAF, DDoS, CDN, HTTP/3, backups, multi-region, DR drills) as **UNVERIFIED (manual infra step)**.
 
 ---
 
@@ -62,6 +62,6 @@ Each sibling skill lives next to this folder (`../<skill-name>/SKILL.md`) and ca
 ---
 
 ## Guardrails
-- Never add **CQRS, database sharding, distributed locks, multi-region, or service discovery** to a small app unless real traffic requires it.
+- Never add **CQRS, database sharding, distributed locks, multi-region, service discovery, saga pattern, transactional outbox, CDC, or BFF** to a small app unless real traffic or architecture needs require it.
 - Reuse existing libraries, auth, ORM, and design system before adding new packages.
 - Never silently install packages, rotate secrets, run destructive DB migrations, or deploy live infrastructure.
