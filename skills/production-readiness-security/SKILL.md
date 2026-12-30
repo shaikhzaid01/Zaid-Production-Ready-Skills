@@ -1,11 +1,11 @@
-﻿---
+---
 name: production-readiness-security
-version: 2.1.0
+version: 2.2.0
 description: >-
-  Standalone 41-item production security checklist (Parts 1-6, Stages 1-3): auth, Argon2id, secrets, RBAC, SQLi, rate limiting, cookies, CORS, log redaction, SAST/DAST, SBOM, CSRF/CSP/SSRF, uploads, 2FA, RLS, webhooks, WAF, mTLS, audit logs, passkeys. Audits read-only first and asks permission before fixing.
+  Standalone 44-item production security checklist (Parts 1-7, Stages 1-3): auth, Argon2id, PKCE, field-level permissions, secrets, RBAC, SQLi, rate limiting, cookies, CORS, log redaction, zip-bomb limits, SAST/DAST, SBOM, CSRF/CSP/SSRF, uploads, 2FA, RLS, webhooks, WAF, mTLS, audit logs, passkeys. Audits read-only first and asks permission before fixing.
 ---
 
-# Security Checklist (41 Items)
+# Security Checklist (44 Items)
 
 Always address **Stage 1** items before launch. Defer **Stage 3** enterprise controls until compliance, team size, or threat model requires them.
 
@@ -35,75 +35,81 @@ Always address **Stage 1** items before launch. Defer **Stage 3** enterprise con
     - *Check / Fix:* Configure an explicit origin allowlist (no wildcard with credentials) and verify non-browser requests still require auth.
 11. **Hide passwords in my logs** *(Part 6 #5)* — Never print passwords, OTPs, tokens, API keys, cookies, or raw payment payloads into application logs.
     - *Check / Fix:* Add central log redaction/scrubbing for sensitive keys (`password`, `token`, `authorization`, `cookie`, `secret`, `cvv`) and test error logs.
+12. **Check permission on every field (Mass Assignment / BOPLA)** *(Part 7 #2)* — Checking only route access is not enough; attackers can inject extra fields like `role: "admin"`, `balance: 9999`, or `is_verified: true`.
+    - *Check / Fix:* Use strict DTO/schema allowlists (never bind raw request bodies directly to DB models) and enforce per-field permissions on both reads and writes.
 
 ---
 
 ## Stage 2 — Pre-Launch (Hardened App Security)
 
-12. **Add two-factor login (2FA)** *(Part 2 #9)* — Require a second factor (TOTP app/passkey) for admins and optionally all users to protect compromised passwords.
+13. **Add two-factor login (2FA)** *(Part 2 #9)* — Require a second factor (TOTP app/passkey) for admins and optionally all users to protect compromised passwords.
     - *Check / Fix:* Integrate TOTP/MFA flow with recovery codes stored securely hashed.
-13. **Turn on row-level security (RLS)** *(Part 2 #10)* — Enforce tenant/user ownership directly inside the database so a missed `WHERE` clause cannot leak another user's rows.
+14. **Turn on row-level security (RLS)** *(Part 2 #10)* — Enforce tenant/user ownership directly inside the database so a missed `WHERE` clause cannot leak another user's rows.
     - *Check / Fix:* Enable RLS policies (e.g., Postgres/Supabase) or strict scoped query filters for multi-tenant tables.
-14. **Verify webhook signatures** *(Part 2 #11)* — Confirm incoming webhooks truly come from the payment/provider service, not an attacker.
+15. **Verify webhook signatures** *(Part 2 #11)* — Confirm incoming webhooks truly come from the payment/provider service, not an attacker.
     - *Check / Fix:* Verify HMAC/provider signature on the raw request body using constant-time comparison and reject expired timestamps.
-15. **Keep dependencies updated** *(Part 2 #12)* — Outdated libraries contain known security holes.
+16. **Keep dependencies updated** *(Part 2 #12)* — Outdated libraries contain known security holes.
     - *Check / Fix:* Run package audit (`npm audit`, `composer audit`, `pip-audit`) and plan safe, minimal updates (never blind major upgrades).
-16. **Add CSRF protection** *(Part 3 #12)* — Block cross-site websites from triggering state-changing requests using a logged-in user's cookies.
+17. **Add CSRF protection** *(Part 3 #12)* — Block cross-site websites from triggering state-changing requests using a logged-in user's cookies.
     - *Check / Fix:* Enable framework CSRF tokens and `SameSite` cookies on all cookie-authenticated POST/PUT/PATCH/DELETE routes.
-17. **Set up CSP headers** *(Part 3 #13)* — Content Security Policy restricts which scripts, styles, and frames can run, reducing XSS damage.
+18. **Set up CSP headers** *(Part 3 #13)* — Content Security Policy restricts which scripts, styles, and frames can run, reducing XSS damage.
     - *Check / Fix:* Send strict `Content-Security-Policy` headers (plus `X-Content-Type-Options: nosniff` and frame protections).
-18. **Rotate refresh tokens** *(Part 3 #15)* — Issuing a new refresh token on each use and invalidating the old one stops stolen-token replay.
+19. **Rotate refresh tokens** *(Part 3 #15)* — Issuing a new refresh token on each use and invalidating the old one stops stolen-token replay.
     - *Check / Fix:* Store hashed refresh tokens server-side; revoke token family if a reused token is detected.
-19. **Make reset links work once** *(Part 3 #17)* — Password reset and magic links must expire quickly and become invalid right after one use.
+20. **Make reset links work once** *(Part 3 #17)* — Password reset and magic links must expire quickly and become invalid right after one use.
     - *Check / Fix:* Use cryptographically random tokens stored hashed with short TTL (e.g., 15–30 min) and mark used immediately.
-20. **Block SSRF in link requests** *(Part 4 #3)* — When your server fetches user-supplied URLs (avatars, webhooks, previews), block internal/private networks and cloud metadata IPs.
+21. **Block SSRF in link requests** *(Part 4 #3)* — When your server fetches user-supplied URLs (avatars, webhooks, previews), block internal/private networks and cloud metadata IPs.
     - *Check / Fix:* Allowlist schemes (`https`), resolve DNS and block private/loopback/link-local ranges (`127.0.0.0/8`, `10.0.0.0/8`, `169.254.169.254`), and disable unsafe redirects.
-21. **Use signed URLs that expire** *(Part 4 #6)* — Never expose private user documents via permanent public URLs.
+22. **Use signed URLs that expire** *(Part 4 #6)* — Never expose private user documents via permanent public URLs.
     - *Check / Fix:* Generate short-lived pre-signed download/upload URLs after verifying user authorization.
-22. **Give every login error one text** *(Part 4 #7)* — Show a generic message like "Invalid email or password" so attackers cannot discover which emails exist.
+23. **Give every login error one text** *(Part 4 #7)* — Show a generic message like "Invalid email or password" so attackers cannot discover which emails exist.
     - *Check / Fix:* Use identical error text and consistent timing for wrong email, wrong password, or unverified account where appropriate.
-23. **Show all logged-in devices** *(Part 4 #8)* — Let users inspect active sessions (device, location/time) and revoke any suspicious session.
+24. **Show all logged-in devices** *(Part 4 #8)* — Let users inspect active sessions (device, location/time) and revoke any suspicious session.
     - *Check / Fix:* Track active sessions/tokens in DB and add a "Log out this device / all devices" screen.
-24. **Scan my code for secrets** *(Part 5 #2)* — Catch accidentally committed API keys, tokens, or `.env` files before they reach production.
+25. **Scan my code for secrets** *(Part 5 #2)* — Catch accidentally committed API keys, tokens, or `.env` files before they reach production.
     - *Check / Fix:* Add `.env` to `.gitignore` and run secret scanning (e.g., gitleaks / GitHub secret scanning) in pre-commit or CI.
-25. **Give services minimum access (Least Privilege)** *(Part 5 #6)* — Each app, worker, or DB user should have only the exact permissions it needs.
+26. **Give services minimum access (Least Privilege)** *(Part 5 #6)* — Each app, worker, or DB user should have only the exact permissions it needs.
     - *Check / Fix:* Replace admin/root DB users and wildcard IAM roles with narrowly scoped credentials.
-26. **Add SAST scans to my CI/CD** *(Part 6 #1)* — Static Application Security Testing catches dangerous code patterns (injection, XSS, unsafe crypto) automatically on pull requests.
+27. **Add SAST scans to my CI/CD** *(Part 6 #1)* — Static Application Security Testing catches dangerous code patterns (injection, XSS, unsafe crypto) automatically on pull requests.
     - *Check / Fix:* Add a SAST job in CI (e.g., Semgrep, CodeQL, or language linter security rules) and block critical findings before merge.
-27. **Check webhook time and event ID** *(Part 6 #4)* — Stop replay attacks and duplicate side effects even when a webhook signature is valid.
+28. **Check webhook time and event ID** *(Part 6 #4)* — Stop replay attacks and duplicate side effects even when a webhook signature is valid.
     - *Check / Fix:* Reject webhooks whose timestamp is outside a tight window (e.g., 5 min) and store processed `event_id` values with a unique constraint to skip duplicates.
+29. **Add PKCE to my login** *(Part 7 #1)* — Proof Key for Code Exchange (PKCE) prevents intercepted OAuth/OIDC authorization codes from being exchanged by an attacker.
+    - *Check / Fix:* Enable `code_challenge` with `S256` and verify `code_verifier` on every OAuth/SSO login flow (web, SPA, and mobile).
+30. **Limit the unzipped size (Zip Bomb protection)** *(Part 7 #3)* — A tiny 42 KB zip file can expand to petabytes and crash your server disk or memory during extraction.
+    - *Check / Fix:* Stream-extract with hard caps on total uncompressed bytes, file count, compression ratio, and folder nesting; block path traversal (`../` zip-slip).
 
 ---
 
 ## Stage 3 — Scale / Enterprise Security
 
-28. **Add a firewall (WAF)** *(Part 4 #1)* — Filter common web attacks (SQLi/XSS patterns, bad bots) before traffic reaches your app.
+31. **Add a firewall (WAF)** *(Part 4 #1)* — Filter common web attacks (SQLi/XSS patterns, bad bots) before traffic reaches your app.
     - *Check / Fix:* Enable managed WAF rules at CDN/edge layer (Cloudflare, AWS WAF) and tune false positives.
-29. **Add DDoS protection** *(Part 4 #2)* — Keep the app reachable during volumetric or flood attacks.
+32. **Add DDoS protection** *(Part 4 #2)* — Keep the app reachable during volumetric or flood attacks.
     - *Check / Fix:* Route public traffic through DDoS-protected edge/CDN with rate limits and origin IP hidden.
-30. **Encrypt sensitive data fields** *(Part 4 #4)* — Encrypt high-risk PII/secrets (IDs, bank info, provider tokens) at the application/field level in addition to disk encryption.
+33. **Encrypt sensitive data fields** *(Part 4 #4)* — Encrypt high-risk PII/secrets (IDs, bank info, provider tokens) at the application/field level in addition to disk encryption.
     - *Check / Fix:* Use authenticated encryption (e.g., AES-256-GCM / KMS) with keys stored outside the DB.
-31. **Use mTLS between services** *(Part 4 #5)* — Mutual TLS ensures internal microservices authenticate both client and server certificates.
+34. **Use mTLS between services** *(Part 4 #5)* — Mutual TLS ensures internal microservices authenticate both client and server certificates.
     - *Check / Fix:* Configure service mesh or reverse-proxy mTLS certificates with automated renewal.
-32. **Put an access gateway on admin** *(Part 4 #9)* — Hide admin panels behind VPN, Zero-Trust gateway, IP allowlist, and strong SSO/MFA.
+35. **Put an access gateway on admin** *(Part 4 #9)* — Hide admin panels behind VPN, Zero-Trust gateway, IP allowlist, and strong SSO/MFA.
     - *Check / Fix:* Move `/admin` behind an access proxy (e.g., Cloudflare Access / VPN) so it is never directly open to the public internet.
-33. **Restrict outgoing traffic (Egress Control)** *(Part 4 #10)* — Prevent compromised servers from sending stolen data to arbitrary external hosts.
+36. **Restrict outgoing traffic (Egress Control)** *(Part 4 #10)* — Prevent compromised servers from sending stolen data to arbitrary external hosts.
     - *Check / Fix:* Configure firewall/security-group egress allowlists for only required external APIs and package hosts.
-34. **Keep a tamper-proof audit log** *(Part 4 #11)* — Record who did what and when for critical actions (role changes, payouts, deletes, exports) so history cannot be altered.
+37. **Keep a tamper-proof audit log** *(Part 4 #11)* — Record who did what and when for critical actions (role changes, payouts, deletes, exports) so history cannot be altered.
     - *Check / Fix:* Write append-only logs (separate store/permissions, no secrets/PII payloads) with actor, action, target, and timestamp.
-35. **Add passkeys to my app** *(Part 5 #1)* — Offer phishing-resistant WebAuthn/passkey login for better security and faster UX.
+38. **Add passkeys to my app** *(Part 5 #1)* — Offer phishing-resistant WebAuthn/passkey login for better security and faster UX.
     - *Check / Fix:* Integrate a maintained WebAuthn library supporting registration, login, and fallback recovery.
-36. **Scan uploads for malware** *(Part 5 #3)* — Automatically scan user-uploaded files before making them downloadable to other users.
+39. **Scan uploads for malware** *(Part 5 #3)* — Automatically scan user-uploaded files before making them downloadable to other users.
     - *Check / Fix:* Upload to quarantine storage, scan asynchronously (e.g., ClamAV / cloud AV API), then promote clean files.
-37. **Sign my container images** *(Part 5 #4)* — Verify only trusted, untampered Docker images run in production.
+40. **Sign my container images** *(Part 5 #4)* — Verify only trusted, untampered Docker images run in production.
     - *Check / Fix:* Sign CI build outputs (e.g., Sigstore/cosign) and enforce signature verification at deploy time.
-38. **Rotate the encryption keys** *(Part 5 #5)* — Regularly rotating keys limits damage if an old key leaks.
+41. **Rotate the encryption keys** *(Part 5 #5)* — Regularly rotating keys limits damage if an old key leaks.
     - *Check / Fix:* Use versioned key IDs (`kid`) via KMS with a documented re-encryption/decryption migration path.
-39. **Add bot detection** *(Part 5 #7)* — Block automated scraping, credential stuffing, and fake signups without hurting real users.
+42. **Add bot detection** *(Part 5 #7)* — Block automated scraping, credential stuffing, and fake signups without hurting real users.
     - *Check / Fix:* Add invisible/managed bot checks (e.g., Turnstile/reCAPTCHA) on signup, login, and high-abuse forms.
-40. **Run DAST scans on staging** *(Part 6 #2)* — Dynamic Application Security Testing probes your running staging app from the outside to catch runtime misconfigurations and auth flaws.
+43. **Run DAST scans on staging** *(Part 6 #2)* — Dynamic Application Security Testing probes your running staging app from the outside to catch runtime misconfigurations and auth flaws.
     - *Check / Fix:* Run scheduled/pre-release DAST scans (e.g., OWASP ZAP) **only against isolated staging**, never production.
-41. **Make an SBOM and scan packages** *(Part 6 #6)* — A Software Bill of Materials lists every library and transitive dependency so you can react fast to zero-day CVEs.
+44. **Make an SBOM and scan packages** *(Part 6 #6)* — A Software Bill of Materials lists every library and transitive dependency so you can react fast to zero-day CVEs.
     - *Check / Fix:* Generate CycloneDX/SPDX SBOMs in CI (e.g., Syft) and scan them for vulnerabilities (e.g., Grype/Trivy).
 
 ---

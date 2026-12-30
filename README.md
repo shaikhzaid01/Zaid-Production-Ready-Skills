@@ -1,16 +1,15 @@
-# Zaid Production-Ready Skills (v2.1.0)
+# Zaid Production-Ready Skills (v2.2.0)
 
-A modular **164-item production readiness skill suite** (Parts 1–6) for AI coding agents (**Antigravity**, **Gemini CLI**, **Claude Code**, and any agent that supports `SKILL.md` skills).
+A modular **176-item production readiness skill suite** (Parts 1–7) for AI coding agents (**Antigravity**, **Gemini CLI**, **Claude Code**, and any agent that supports `SKILL.md` skills).
 
-### What's New in v2.1.0
-- **Added Part 6 (+28 items → 164 total):**
-  - **Security (+6):** CORS allowlist (with API auth reminder), log password redaction, SAST in CI/CD, webhook timestamp & event ID replay check, DAST on staging, SBOM & package scanning.
-  - **Scalability (+6):** API versioning, transactional outbox, saga pattern, request coalescing, CDC, BFF for web & mobile.
-  - **Reliability (+6):** Graceful degradation, expand-contract migrations, queue age & lag monitoring, synthetic monitoring, DR drills, nightly data reconciliation.
-  - **Performance (+4):** `fetchpriority="high"` on main/LCP image, Core Web Vitals budgets, unused JS/CSS removal, HTTP/3.
-  - **UI / UX (+6):** Breadcrumbs, restore focus after dialog, saved table views, multi-language (i18n/RTL), notification preferences, live editing presence.
-- **v2.0.0 Architecture:** 6 standalone skills (**zero duplicate text**) — call `production-readiness` for all 5 categories, or just 1 specific skill (e.g., `production-readiness-security`).
-- Fixed UTF-8 dash encoding across all 5 standalone skill files.
+### What's New in v2.2.0
+- **Added Part 7 (+12 items → 176 total):**
+  - **Security (+3):** PKCE for OAuth/OIDC login, field-level permission / mass-assignment checks, unzipped size limits (zip-bomb protection).
+  - **Scalability (+3):** Worker autoscaling on queue growth, version column (optimistic locking), read-your-writes for replicas.
+  - **Reliability (+2):** Point-in-time recovery (PITR), end-to-end request deadlines.
+  - **Performance (+2):** `content-visibility: auto`, idle-time task scheduling (`requestIdleCallback`).
+  - **UI / UX (+2):** Container queries (`@container`), 400% zoom reflow testing (WCAG 2.1).
+- **Previous Releases:** v2.1.0 added Part 6 (+28 items) and fixed UTF-8 dashes; v2.0.0 split the suite into 6 standalone skills with **zero duplicate text**.
 
 ---
 
@@ -28,26 +27,26 @@ flowchart LR
 
 ---
 
-## All 6 Skills (164 Total Items)
+## All 6 Skills (176 Total Items)
 
 ```text
 skills/
 ├── production-readiness/                # Master router (runs all 5 categories)
-├── production-readiness-security/       # 41 SECURE items (standalone)
-├── production-readiness-reliability/    # 37 RELIABLE items (standalone)
-├── production-readiness-performance/    # 23 FAST items (standalone)
-├── production-readiness-ui-ux/          # 39 LOOKS GOOD + PREMIUM UI items (standalone)
-└── production-readiness-scalability/    # 24 SCALABLE items (standalone)
+├── production-readiness-security/       # 44 SECURE items (standalone)
+├── production-readiness-reliability/    # 39 RELIABLE items (standalone)
+├── production-readiness-performance/    # 25 FAST items (standalone)
+├── production-readiness-ui-ux/          # 41 LOOKS GOOD + PREMIUM UI items (standalone)
+└── production-readiness-scalability/    # 27 SCALABLE items (standalone)
 ```
 
 | Skill | Items | What It Covers | Best Time to Use |
 |---|---:|---|---|
-| **`production-readiness`** *(Master)* | All 164 | Routes full Stage 1 / 2 / 3 audits across all 5 sibling skills (or just 1 category if you specify it) | Full project audit or before launch |
-| **`production-readiness-security`** | **41** | **S1:** Argon2id, server-side API keys, RBAC, SQLi, rate limiting, secure cookies, server validation, HTTPS/HSTS, upload checks, CORS allowlist, hide passwords in logs<br>**S2:** 2FA, RLS, webhook signatures, dependency updates, CSRF, CSP headers, refresh token rotation, single-use reset links, SSRF blocking, signed URLs, generic login errors, logged-in devices, secret scanning, least privilege, SAST in CI/CD, webhook time & event ID<br>**S3:** WAF, DDoS, field encryption, mTLS, admin access gateway, egress control, tamper-proof audit log, passkeys, malware scan, image signing, key rotation, bot detection, DAST on staging, SBOM & package scan | Every new app, auth/API work, pre-launch |
-| **`production-readiness-reliability`** | **37** | **S1:** Automated backups, API timeouts<br>**S2:** Structured logging, integration tests, automated rollbacks, error tracking, feature flags, health checks, staging site, graceful shutdown, React error boundaries, DLQ, uptime alerts, versioned migrations, API contract tests, graceful degradation, expand-contract migrations, queue age & lag<br>**S3:** OpenTelemetry tracing, p95 latency, load testing, multi-region, per-customer quotas, cache stampedes, priority queues, event streaming, auto-archival, service discovery, dedicated pools, materialized views, SLO/error budget, chaos tests, blue-green deploys, RTO/RPO, synthetic monitoring, DR drills, nightly data reconciliation | Backups & timeouts Day 1; full check pre-launch |
-| **`production-readiness-performance`** | **23** | **S1:** Search debounce, lazy-load images, WebP, pagination, N+1 fixes, DB indexes, `fetchpriority="high"` main image<br>**S2:** Redis caching, Brotli, CDN, code splitting, connection pooling, browser caching, parallel API calls, virtual scrolling, duplicate request prevention, Core Web Vitals budgets, unused JS/CSS removal<br>**S3:** ETags (`304`), cancel stale requests, batch DB writes, `EXPLAIN ANALYZE`, HTTP/3 | Slow pages, list/search views, pre-launch |
-| **`production-readiness-ui-ux`** | **39** | **S1:** Skeleton loaders, CLS prevention, responsive layouts, empty states, clear form errors, button click feedback<br>**S2:** Optimistic UI, transitions, dark mode, toasts, undo, error states with retry, design tokens, contrast, keyboard nav, reduced motion, scroll restore, deep links, unsaved changes warning, disabled reason, breadcrumbs, dialog focus restore<br>**S3:** `Ctrl+K` palette, onboarding tour, progressive disclosure, autosave drafts, multi-step forms, search filters, tooltips, bulk actions, locale dates/money, offline mode, version history, notification inbox, custom dashboard, saved table views, multi-language (i18n/RTL), notification preferences, live editing presence | Building/polishing UI & accessibility |
-| **`production-readiness-scalability`** | **24** | **S2:** Job queues, idempotency keys, retry with exponential backoff, object storage, API versioning<br>**S3:** Stateless servers, horizontal scaling, load balancing, circuit breakers, autoscaling, read replicas, table partitioning, backpressure, concurrency caps, API gateway, WebSocket pub/sub, distributed locks, CQRS, DB sharding, transactional outbox, saga pattern, request coalescing, CDC, BFF for web & mobile | **Only when real traffic needs it** |
+| **`production-readiness`** *(Master)* | All 176 | Routes full Stage 1 / 2 / 3 audits across all 5 sibling skills (or just 1 category if you specify it) | Full project audit or before launch |
+| **`production-readiness-security`** | **44** | **S1:** Argon2id, server-side API keys, RBAC, SQLi, rate limiting, secure cookies, server validation, HTTPS/HSTS, upload checks, CORS allowlist, hide passwords in logs, field-level permissions (mass assignment)<br>**S2:** 2FA, RLS, webhook signatures, dependency updates, CSRF, CSP headers, refresh token rotation, single-use reset links, SSRF blocking, signed URLs, generic login errors, logged-in devices, secret scanning, least privilege, SAST in CI/CD, webhook time & event ID, PKCE login, zip-bomb unzip limits<br>**S3:** WAF, DDoS, field encryption, mTLS, admin access gateway, egress control, tamper-proof audit log, passkeys, malware scan, image signing, key rotation, bot detection, DAST on staging, SBOM & package scan | Every new app, auth/API work, pre-launch |
+| **`production-readiness-reliability`** | **39** | **S1:** Automated backups, API timeouts<br>**S2:** Structured logging, integration tests, automated rollbacks, error tracking, feature flags, health checks, staging site, graceful shutdown, React error boundaries, DLQ, uptime alerts, versioned migrations, API contract tests, graceful degradation, expand-contract migrations, queue age & lag, point-in-time recovery (PITR), request deadlines<br>**S3:** OpenTelemetry tracing, p95 latency, load testing, multi-region, per-customer quotas, cache stampedes, priority queues, event streaming, auto-archival, service discovery, dedicated pools, materialized views, SLO/error budget, chaos tests, blue-green deploys, RTO/RPO, synthetic monitoring, DR drills, nightly data reconciliation | Backups & timeouts Day 1; full check pre-launch |
+| **`production-readiness-performance`** | **25** | **S1:** Search debounce, lazy-load images, WebP, pagination, N+1 fixes, DB indexes, `fetchpriority="high"` main image<br>**S2:** Redis caching, Brotli, CDN, code splitting, connection pooling, browser caching, parallel API calls, virtual scrolling, duplicate request prevention, Core Web Vitals budgets, unused JS/CSS removal, `content-visibility: auto`, idle-time tasks<br>**S3:** ETags (`304`), cancel stale requests, batch DB writes, `EXPLAIN ANALYZE`, HTTP/3 | Slow pages, list/search views, pre-launch |
+| **`production-readiness-ui-ux`** | **41** | **S1:** Skeleton loaders, CLS prevention, responsive layouts, empty states, clear form errors, button click feedback<br>**S2:** Optimistic UI, transitions, dark mode, toasts, undo, error states with retry, design tokens, contrast, keyboard nav, reduced motion, scroll restore, deep links, unsaved changes warning, disabled reason, breadcrumbs, dialog focus restore, container queries, 400% zoom reflow<br>**S3:** `Ctrl+K` palette, onboarding tour, progressive disclosure, autosave drafts, multi-step forms, search filters, tooltips, bulk actions, locale dates/money, offline mode, version history, notification inbox, custom dashboard, saved table views, multi-language (i18n/RTL), notification preferences, live editing presence | Building/polishing UI & accessibility |
+| **`production-readiness-scalability`** | **27** | **S2:** Job queues, idempotency keys, retry with exponential backoff, object storage, API versioning, version column (optimistic locking)<br>**S3:** Stateless servers, horizontal scaling, load balancing, circuit breakers, autoscaling, read replicas, table partitioning, backpressure, concurrency caps, API gateway, WebSocket pub/sub, distributed locks, CQRS, DB sharding, transactional outbox, saga pattern, request coalescing, CDC, BFF for web & mobile, worker autoscaling on queue growth, read-your-writes | **Only when real traffic needs it** |
 
 ---
 

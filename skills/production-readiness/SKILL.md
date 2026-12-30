@@ -1,15 +1,15 @@
 ---
 name: production-readiness
-version: 2.1.0
+version: 2.2.0
 description: >-
-  Master router for the 164-item production readiness suite (v2.1.0, Parts 1-6).
+  Master router for the 176-item production readiness suite (v2.2.0, Parts 1-7).
   When called directly, runs a full staged audit across all 5 sibling skills
   (security, reliability, performance, ui-ux, scalability). When the user asks
   for a specific area, loads only that standalone skill. Always audits read-only
   first and asks permission before fixing.
 ---
 
-# Production Readiness Suite — Master Router (v2.1.0, 164 Items)
+# Production Readiness Suite — Master Router (v2.2.0, 176 Items)
 
 ## Routing Rules (Full vs Specific)
 - **Called directly (`production-readiness`, "is this production ready?", launch audit):** Run the **full audit across all 5 categories** for the selected stage (default: **Stage 2 — Pre-Launch** if the user does not specify a stage; keep **Stage 3** items marked `DEFER` unless requested or real traffic justifies them).
@@ -20,11 +20,11 @@ Each sibling skill lives next to this folder (`../<skill-name>/SKILL.md`) and ca
 
 | Category | Skill Name | Path | Items |
 |---|---|---|---:|
-| **Security** | `production-readiness-security` | `../production-readiness-security/SKILL.md` | 41 |
-| **Reliability** | `production-readiness-reliability` | `../production-readiness-reliability/SKILL.md` | 37 |
-| **Performance** | `production-readiness-performance` | `../production-readiness-performance/SKILL.md` | 23 |
-| **UI / UX** | `production-readiness-ui-ux` | `../production-readiness-ui-ux/SKILL.md` | 39 |
-| **Scalability** | `production-readiness-scalability` | `../production-readiness-scalability/SKILL.md` | 24 |
+| **Security** | `production-readiness-security` | `../production-readiness-security/SKILL.md` | 44 |
+| **Reliability** | `production-readiness-reliability` | `../production-readiness-reliability/SKILL.md` | 39 |
+| **Performance** | `production-readiness-performance` | `../production-readiness-performance/SKILL.md` | 25 |
+| **UI / UX** | `production-readiness-ui-ux` | `../production-readiness-ui-ux/SKILL.md` | 41 |
+| **Scalability** | `production-readiness-scalability` | `../production-readiness-scalability/SKILL.md` | 27 |
 
 *If a sibling skill file is missing because only `production-readiness` was installed, tell the user clearly which skill folder is missing instead of guessing its items.*
 
@@ -42,7 +42,7 @@ Each sibling skill lives next to this folder (`../<skill-name>/SKILL.md`) and ca
    - `N/A` — Does not apply to this stack or feature set.
    - `DEFER` — Belongs to a later stage (avoid over-engineering).
 3. **Step 3 — Ask, Then Fix:** Prioritize `MISSING` items (Security & Backups → Reliability → Performance → UI/UX → Scalability). **Wait for user approval** before editing code, installing packages, changing infrastructure, or running migrations.
-4. **Step 4 — Verify:** After each approved fix, run the relevant check/test and mark manual infra items (WAF, DDoS, CDN, HTTP/3, backups, multi-region, DR drills) as **UNVERIFIED (manual infra step)**.
+4. **Step 4 — Verify:** After each approved fix, run the relevant check/test and mark manual infra items (WAF, DDoS, CDN, HTTP/3, backups, PITR, multi-region, DR drills) as **UNVERIFIED (manual infra step)**.
 
 ---
 

@@ -1,11 +1,11 @@
-﻿---
+---
 name: production-readiness-performance
-version: 2.1.0
+version: 2.2.0
 description: >-
-  Standalone 23-item production performance checklist (Parts 1-6, Stages 1-3): debounce, lazy-load, fetchpriority, WebP, pagination, N+1, indexes, Redis, Brotli, CDN, code splitting, Core Web Vitals budgets, unused JS/CSS removal, pooling, browser cache, parallel calls, virtual scroll, HTTP/3, ETags, batch writes, EXPLAIN ANALYZE. Audits read-only first and asks permission before fixing.
+  Standalone 25-item production performance checklist (Parts 1-7, Stages 1-3): debounce, lazy-load, fetchpriority, WebP, pagination, N+1, indexes, Redis, Brotli, CDN, code splitting, Core Web Vitals budgets, unused JS/CSS removal, content-visibility, idle-time tasks, pooling, browser cache, parallel calls, virtual scroll, HTTP/3, ETags, batch writes, EXPLAIN ANALYZE. Audits read-only first and asks permission before fixing.
 ---
 
-# Performance Checklist (23 Items)
+# Performance Checklist (25 Items)
 
 Fix slow queries and oversized assets early. Add Redis, CDNs, HTTP/3, and advanced optimizations when measurement shows they help.
 
@@ -54,20 +54,24 @@ Fix slow queries and oversized assets early. Add Redis, CDNs, HTTP/3, and advanc
     - *Check / Fix:* Add Lighthouse CI or bundler size-limit budgets so regressions show up before deploy.
 18. **Remove unused JS and CSS** *(Part 6 #21)* — Dead code, unused libraries, and unpurged CSS slow parsing and downloads on mobile devices.
     - *Check / Fix:* Enable tree-shaking and CSS purging, audit with bundle analyzer/DevTools Coverage, and drop unused dependencies.
+19. **Use `content-visibility: auto`** *(Part 7 #9)* — Let the browser skip layout and painting work for off-screen sections until the user scrolls near them.
+    - *Check / Fix:* Add `content-visibility: auto` paired with `contain-intrinsic-size` on heavy below-the-fold sections (test scroll height and find-in-page).
+20. **Run small jobs in idle time** *(Part 7 #10)* — Keep clicks, typing, and scrolling snappy by deferring non-urgent client work until the browser main thread is idle.
+    - *Check / Fix:* Schedule low-priority tasks (analytics batching, prefetching, formatting) with `requestIdleCallback` plus a safe fallback timeout.
 
 ---
 
 ## Stage 3 — Scale / Measured Optimizations
 
-19. **Add ETags to my API** *(Part 5 #19)* — Let clients send `If-None-Match` so unchanged resources return tiny `304 Not Modified` responses.
+21. **Add ETags to my API** *(Part 5 #19)* — Let clients send `If-None-Match` so unchanged resources return tiny `304 Not Modified` responses.
     - *Check / Fix:* Generate weak/strong ETags on cacheable GET endpoints and short-circuit matching requests.
-20. **Cancel outdated requests** *(Part 5 #20)* — If a user changes filters or navigates away, cancel stale API calls so old responses never overwrite new UI.
+22. **Cancel outdated requests** *(Part 5 #20)* — If a user changes filters or navigates away, cancel stale API calls so old responses never overwrite new UI.
     - *Check / Fix:* Pass `AbortController` signal into fetches and abort on unmount or new query.
-21. **Batch the database writes** *(Part 5 #21)* — Insert or update many rows in a single batched query instead of hundreds of individual round-trips.
+23. **Batch the database writes** *(Part 5 #21)* — Insert or update many rows in a single batched query instead of hundreds of individual round-trips.
     - *Check / Fix:* Use bulk insert/upsert methods in safe chunk sizes (e.g., 100–1000 rows per batch).
-22. **Run `EXPLAIN ANALYZE` on queries** *(Part 5 #22)* — Measure real DB query plans to catch sequential scans, bad joins, and slow sorts with proof.
+24. **Run `EXPLAIN ANALYZE` on queries** *(Part 5 #22)* — Measure real DB query plans to catch sequential scans, bad joins, and slow sorts with proof.
     - *Check / Fix:* Run `EXPLAIN ANALYZE` on your slowest endpoints (on staging/read replica) and optimize based on actual evidence.
-23. **Turn on HTTP/3** *(Part 6 #22)* — HTTP/3 (QUIC) cuts connection latency and handles packet loss much better on mobile networks.
+25. **Turn on HTTP/3** *(Part 6 #22)* — HTTP/3 (QUIC) cuts connection latency and handles packet loss much better on mobile networks.
     - *Check / Fix:* Enable HTTP/3 at your CDN or reverse proxy (with HTTP/2 fallback) and verify `alt-svc` response headers.
 
 ---

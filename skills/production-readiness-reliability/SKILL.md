@@ -1,11 +1,11 @@
-﻿---
+---
 name: production-readiness-reliability
-version: 2.1.0
+version: 2.2.0
 description: >-
-  Standalone 37-item production reliability checklist (Parts 1-6, Stages 1-3): backups, timeouts, structured logging, tracing, error tracking, health checks, staging, feature flags, graceful shutdown, graceful degradation, expand-contract migrations, queue lag monitoring, DLQ, alerts, contract/load/chaos tests, synthetic monitoring, DR drills, nightly reconciliation, SLO, blue-green, RTO/RPO. Audits read-only first and asks permission before fixing.
+  Standalone 39-item production reliability checklist (Parts 1-7, Stages 1-3): backups, point-in-time recovery (PITR), timeouts, request deadlines, structured logging, tracing, error tracking, health checks, staging, feature flags, graceful shutdown, graceful degradation, expand-contract migrations, queue lag monitoring, DLQ, alerts, contract/load/chaos tests, synthetic monitoring, DR drills, nightly reconciliation, SLO, blue-green, RTO/RPO. Audits read-only first and asks permission before fixing.
 ---
 
-# Reliability Checklist (37 Items)
+# Reliability Checklist (39 Items)
 
 Add **backups and timeouts** on Day 1. Add observability, health checks, and staging before launch. Add multi-region, event streaming, synthetic checks, DR drills, and chaos testing only when uptime SLAs justify them.
 
@@ -54,48 +54,52 @@ Add **backups and timeouts** on Day 1. Add observability, health checks, and sta
     - *Check / Fix:* Step 1: add new nullable column/table (expand). Step 2: backfill and switch code to read/write new schema. Step 3: drop old column later (contract).
 18. **Monitor queue age and lag** *(Part 6 #17)* — Queue count alone hides stuck workers; the age of the oldest pending job tells you if users are actually waiting.
     - *Check / Fix:* Export oldest-job-age / consumer-lag metrics per queue and alert before delays breach SLAs.
+19. **Turn on point-in-time recovery (PITR)** *(Part 7 #7)* — Restore your database to any exact second before an accidental `DELETE` or bad migration by continuously saving DB transaction logs/WAL.
+    - *Check / Fix:* Enable PITR early on your managed DB/backup tool — turning it on later cannot recover older data — and verify retention window.
+20. **Add request deadlines** *(Part 7 #8)* — Stop wasted DB queries and downstream calls once the original client request has already timed out or disconnected.
+    - *Check / Fix:* Propagate an end-to-end deadline/cancellation token (e.g., `AbortSignal` / `context.Context` / remaining-time header) through every layer.
 
 ---
 
 ## Stage 3 — Scale / Enterprise Reliability
 
-19. **Add OpenTelemetry tracing** *(Part 1 #28)* — Trace a single request across API, queue, DB, and microservices to pinpoint slow or failing steps.
+21. **Add OpenTelemetry tracing** *(Part 1 #28)* — Trace a single request across API, queue, DB, and microservices to pinpoint slow or failing steps.
     - *Check / Fix:* Instrument app with OpenTelemetry SDK exporting traces to your observability backend.
-20. **Monitor p95 API latency** *(Part 1 #32)* — Averages hide slow experiences; p95 shows what the slowest 5% of real requests feel like.
+22. **Monitor p95 API latency** *(Part 1 #32)* — Averages hide slow experiences; p95 shows what the slowest 5% of real requests feel like.
     - *Check / Fix:* Track p50/p95/p99 latency per route and alert on sustained regressions.
-21. **Load test my app** *(Part 3 #30)* — Discover breaking points, memory leaks, and DB bottlenecks before a traffic spike does.
+23. **Load test my app** *(Part 3 #30)* — Discover breaking points, memory leaks, and DB bottlenecks before a traffic spike does.
     - *Check / Fix:* Run scripted load tests (e.g., k6/Artillery) against staging using realistic traffic patterns.
-22. **Run my app in many regions** *(Part 4 #12)* — Keep serving users from a healthy region if an entire cloud region goes down.
+24. **Run my app in many regions** *(Part 4 #12)* — Keep serving users from a healthy region if an entire cloud region goes down.
     - *Check / Fix:* Deploy active-passive or active-active regions with DNS failover and replicated data (beware latency/consistency tradeoffs).
-23. **Set a limit for each customer** *(Part 4 #13)* — Stop one noisy tenant from starving resources for all other customers.
+25. **Set a limit for each customer** *(Part 4 #13)* — Stop one noisy tenant from starving resources for all other customers.
     - *Check / Fix:* Apply per-tenant quotas for API calls, storage, and background jobs.
-24. **Prevent cache stampedes** *(Part 4 #14)* — When a hot cache key expires, avoid hundreds of requests hitting the DB at the exact same moment.
+26. **Prevent cache stampedes** *(Part 4 #14)* — When a hot cache key expires, avoid hundreds of requests hitting the DB at the exact same moment.
     - *Check / Fix:* Use singleflight/request coalescing, short random TTL jitter, or stale-while-revalidate.
-25. **Give background jobs a priority** *(Part 4 #15)* — Urgent tasks (OTP emails, payment confirmations) must not wait behind slow bulk exports.
+27. **Give background jobs a priority** *(Part 4 #15)* — Urgent tasks (OTP emails, payment confirmations) must not wait behind slow bulk exports.
     - *Check / Fix:* Separate queues by priority (`high`, `default`, `low`) with dedicated worker allocations.
-26. **Add event streaming** *(Part 4 #16)* — Decouple high-volume services using durable event streams (e.g., Kafka/Redpanda/NATS).
+28. **Add event streaming** *(Part 4 #16)* — Decouple high-volume services using durable event streams (e.g., Kafka/Redpanda/NATS).
     - *Check / Fix:* Publish immutable domain events with schema versioning and idempotent consumers.
-27. **Archive old data automatically** *(Part 4 #17)* — Keep main tables fast and backup sizes manageable by moving cold historical rows to archive storage.
+29. **Archive old data automatically** *(Part 4 #17)* — Keep main tables fast and backup sizes manageable by moving cold historical rows to archive storage.
     - *Check / Fix:* Schedule batched archival jobs (with retention/compliance checks) moving old rows to cold tables or object storage.
-28. **Add service discovery** *(Part 4 #18)* — Let dynamic microservices locate each other without hardcoded IPs.
+30. **Add service discovery** *(Part 4 #18)* — Let dynamic microservices locate each other without hardcoded IPs.
     - *Check / Fix:* Use platform DNS/Kubernetes Services or a service registry with active health checks.
-29. **Give each job its own pool** *(Part 4 #19)* — Isolate heavy jobs so one stuck report job does not block critical workers.
+31. **Give each job its own pool** *(Part 4 #19)* — Isolate heavy jobs so one stuck report job does not block critical workers.
     - *Check / Fix:* Configure separate worker pools/concurrency limits per job class (bulkhead pattern).
-30. **Use materialized views** *(Part 4 #20)* — Pre-compute expensive dashboard/analytics queries instead of recalculating them on every page load.
+32. **Use materialized views** *(Part 4 #20)* — Pre-compute expensive dashboard/analytics queries instead of recalculating them on every page load.
     - *Check / Fix:* Create DB materialized views with scheduled/incremental refresh and indexes.
-31. **Set an SLO and an error budget** *(Part 5 #14)* — Define measurable uptime/latency targets (e.g., 99.9%) and pause risky launches when the error budget runs out.
+33. **Set an SLO and an error budget** *(Part 5 #14)* — Define measurable uptime/latency targets (e.g., 99.9%) and pause risky launches when the error budget runs out.
     - *Check / Fix:* Document SLIs/SLOs and add dashboards tracking burn rate.
-32. **Run chaos tests** *(Part 5 #15)* — Intentionally simulate crashes, slow dependencies, or packet drops to prove recovery works.
+34. **Run chaos tests** *(Part 5 #15)* — Intentionally simulate crashes, slow dependencies, or packet drops to prove recovery works.
     - *Check / Fix:* Run controlled failure experiments in staging (later carefully in prod) and verify alerts/fallbacks fire.
-33. **Use blue-green deployment** *(Part 5 #17)* — Ship the new version alongside the old one, verify it, then switch traffic instantly for zero-downtime releases and fast rollback.
+35. **Use blue-green deployment** *(Part 5 #17)* — Ship the new version alongside the old one, verify it, then switch traffic instantly for zero-downtime releases and fast rollback.
     - *Check / Fix:* Provision parallel environments behind your load balancer/router with automated smoke checks before cutover.
-34. **Set my RTO and RPO** *(Part 5 #18)* — Define maximum acceptable downtime (**RTO**) and maximum acceptable data loss (**RPO**) so backup/recovery design matches business needs.
+36. **Set my RTO and RPO** *(Part 5 #18)* — Define maximum acceptable downtime (**RTO**) and maximum acceptable data loss (**RPO**) so backup/recovery design matches business needs.
     - *Check / Fix:* Document RTO/RPO targets and verify restore drills actually hit both numbers.
-35. **Add synthetic monitoring** *(Part 6 #15)* — Catch broken user flows before customers do by running automated checks (login, search, checkout) every few minutes from outside your network.
+37. **Add synthetic monitoring** *(Part 6 #15)* — Catch broken user flows before customers do by running automated checks (login, search, checkout) every few minutes from outside your network.
     - *Check / Fix:* Schedule Playwright/API probes hitting critical journeys with a dedicated test account and alert on failures.
-36. **Run disaster recovery drills** *(Part 6 #16)* — Regularly rehearse full backup restores and failover steps so recovery actually works under pressure.
+38. **Run disaster recovery drills** *(Part 6 #16)* — Regularly rehearse full backup restores and failover steps so recovery actually works under pressure.
     - *Check / Fix:* Restore latest backup to an isolated environment quarterly, measure actual RTO/RPO, and fix runbook gaps.
-37. **Reconcile data every night** *(Part 6 #18)* — Detect silent drift between your database, payment provider, wallets, search index, or synced services.
+39. **Reconcile data every night** *(Part 6 #18)* — Detect silent drift between your database, payment provider, wallets, search index, or synced services.
     - *Check / Fix:* Run a scheduled read-only audit job comparing totals/statuses across sources and alerting on any mismatch (never auto-mutate money silently).
 
 ---

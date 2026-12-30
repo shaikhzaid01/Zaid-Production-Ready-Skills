@@ -1,11 +1,11 @@
-﻿---
+---
 name: production-readiness-ui-ux
-version: 2.1.0
+version: 2.2.0
 description: >-
-  Standalone 39-item production UI/UX checklist (Parts 1-6, Stages 1-3): skeletons, CLS, responsive, empty/error states, form errors, click feedback, optimistic UI, dark mode, toasts, undo, design tokens, contrast, keyboard nav, dialog focus restore, breadcrumbs, reduced motion, deep links, Ctrl+K, saved views, i18n/RTL, notification prefs, drafts, offline mode, version history, inbox, live presence. Audits read-only first and asks permission before fixing.
+  Standalone 41-item production UI/UX checklist (Parts 1-7, Stages 1-3): skeletons, CLS, responsive, container queries, 400% zoom reflow, empty/error states, form errors, click feedback, optimistic UI, dark mode, toasts, undo, design tokens, contrast, keyboard nav, dialog focus restore, breadcrumbs, reduced motion, deep links, Ctrl+K, saved views, i18n/RTL, notification prefs, drafts, offline mode, version history, inbox, live presence. Audits read-only first and asks permission before fixing.
 ---
 
-# UI / UX Checklist (39 Items)
+# UI / UX Checklist (41 Items)
 
 Cover **Stage 1** core states and responsiveness on every screen. Add **Stage 2** polish before launch. Add **Stage 3** "Premium UI" features only where they genuinely help your users.
 
@@ -62,44 +62,48 @@ Cover **Stage 1** core states and responsiveness on every screen. Add **Stage 2*
     - *Check / Fix:* Render semantic `<nav aria-label="Breadcrumb">` trails on nested detail/settings pages (mark current page with `aria-current="page"`).
 22. **Restore focus after a dialog** *(Part 6 #24)* — When a modal or dialog closes, return keyboard focus to the exact button or link that opened it so keyboard/screen-reader users do not lose their place.
     - *Check / Fix:* Capture `document.activeElement` on open and call `.focus()` on close (or use an accessible dialog primitive that handles it automatically).
+23. **Use container queries** *(Part 7 #11)* — Let reusable cards, widgets, and sidebars adapt to their *parent container* width instead of only the whole screen width.
+    - *Check / Fix:* Mark flexible wrapper regions with `container-type: inline-size` and replace brittle viewport-only breakpoints with `@container` rules where components reuse across layouts.
+24. **Test my pages at 400% zoom** *(Part 7 #12)* — Ensure low-vision users can read and operate your app at 400% browser zoom (~320px CSS width) without overlapping text or horizontal scrolling (WCAG 2.1 Reflow).
+    - *Check / Fix:* Zoom key pages to 400% (1280px viewport), fix fixed widths/heights and clipped modals/sticky headers, and verify all primary actions stay reachable.
 
 ---
 
 ## Stage 3 — Premium UI / Power-User Features
 
-23. **Add a `Ctrl+K` command palette** *(Part 4 #21)* — Give power users instant keyboard search to jump between pages and trigger actions.
+25. **Add a `Ctrl+K` command palette** *(Part 4 #21)* — Give power users instant keyboard search to jump between pages and trigger actions.
     - *Check / Fix:* Add a modal palette bound to `Cmd/Ctrl+K` with arrow-key navigation and fuzzy filtering.
-24. **Add an onboarding tour** *(Part 4 #22)* — Help first-time users understand the core flow quickly without overwhelming them with walls of text.
+26. **Add an onboarding tour** *(Part 4 #22)* — Help first-time users understand the core flow quickly without overwhelming them with walls of text.
     - *Check / Fix:* Build a short, skippable 2–4 step checklist/spotlight and remember completion per user.
-25. **Hide the advanced options** *(Part 4 #23)* — Progressive disclosure keeps default forms simple while tucking rare settings behind an "Advanced" toggle.
+27. **Hide the advanced options** *(Part 4 #23)* — Progressive disclosure keeps default forms simple while tucking rare settings behind an "Advanced" toggle.
     - *Check / Fix:* Collapse non-essential configuration into expandable sections with sensible defaults.
-26. **Autosave and restore drafts** *(Part 4 #24)* — Automatically save unfinished posts/forms locally (or server-side) and offer to restore after refresh/crash.
+28. **Autosave and restore drafts** *(Part 4 #24)* — Automatically save unfinished posts/forms locally (or server-side) and offer to restore after refresh/crash.
     - *Check / Fix:* Debounce draft writes (never storing secrets/passwords), show "Draft saved" status, and clear on submit.
-27. **Break long forms into steps** *(Part 4 #25)* — Split large forms into short, digestible steps with a progress indicator and per-step validation.
+29. **Break long forms into steps** *(Part 4 #25)* — Split large forms into short, digestible steps with a progress indicator and per-step validation.
     - *Check / Fix:* Group related fields into logical wizard steps while keeping back/next navigation safe.
-28. **Add filters to search** *(Part 4 #26)* — Let users narrow large datasets by status, date, category, or owner with clear active-filter chips and a "Reset" button.
+30. **Add filters to search** *(Part 4 #26)* — Let users narrow large datasets by status, date, category, or owner with clear active-filter chips and a "Reset" button.
     - *Check / Fix:* Mirror filters in URL query params so filtered views are shareable.
-29. **Add tooltips to the buttons** *(Part 4 #28)* — Label icon-only buttons clearly so users immediately understand what they do.
+31. **Add tooltips to the buttons** *(Part 4 #28)* — Label icon-only buttons clearly so users immediately understand what they do.
     - *Check / Fix:* Add accessible `aria-label` plus short hover/focus tooltips (never hiding critical instructions solely in hover).
-30. **Add bulk actions** *(Part 4 #29)* — Allow selecting multiple rows to delete, archive, export, or update status in one go.
+32. **Add bulk actions** *(Part 4 #29)* — Allow selecting multiple rows to delete, archive, export, or update status in one go.
     - *Check / Fix:* Add select-all/per-row checkboxes, a floating action bar, confirmation for destructive bulk actions, and server batch validation.
-31. **Show dates and money by country** *(Part 4 #30)* — Format dates, numbers, and currencies using the user's locale and correct timezone instead of hardcoded formats.
+33. **Show dates and money by country** *(Part 4 #30)* — Format dates, numbers, and currencies using the user's locale and correct timezone instead of hardcoded formats.
     - *Check / Fix:* Use standard `Intl.DateTimeFormat` / `Intl.NumberFormat` (keeping exact decimal math on backend).
-32. **Add an offline mode** *(Part 5 #23)* — Keep basic reading or queued drafts working when internet drops briefly, and show clear offline status.
+34. **Add an offline mode** *(Part 5 #23)* — Keep basic reading or queued drafts working when internet drops briefly, and show clear offline status.
     - *Check / Fix:* Detect network state, cache safe assets/reads (service worker/IndexedDB), and sync safely on reconnect.
-33. **Add a version history** *(Part 5 #26)* — Let users see past revisions of important documents/settings and restore an earlier version.
+35. **Add a version history** *(Part 5 #26)* — Let users see past revisions of important documents/settings and restore an earlier version.
     - *Check / Fix:* Store immutable snapshots with author/timestamp and provide diff preview + restore action.
-34. **Add a notification inbox** *(Part 5 #27)* — Collect important events in one in-app list with unread badge, mark-as-read, and link to the relevant item.
+36. **Add a notification inbox** *(Part 5 #27)* — Collect important events in one in-app list with unread badge, mark-as-read, and link to the relevant item.
     - *Check / Fix:* Persist notifications with read timestamps, pagination, and mute/preference controls.
-35. **Let users arrange the dashboard** *(Part 5 #28)* — Let power users reorder, hide, or resize widgets and save their layout.
+37. **Let users arrange the dashboard** *(Part 5 #28)* — Let power users reorder, hide, or resize widgets and save their layout.
     - *Check / Fix:* Persist widget layout JSON per user with a simple "Reset to default" option.
-36. **Add saved views to my tables** *(Part 6 #25)* — Let repeat users save custom combinations of filters, sort order, and visible columns for one-click access.
+38. **Add saved views to my tables** *(Part 6 #25)* — Let repeat users save custom combinations of filters, sort order, and visible columns for one-click access.
     - *Check / Fix:* Persist view presets per user/team (JSON config) with rename, default, and delete controls.
-37. **Support many languages (i18n / RTL)** *(Part 6 #26)* — Externalize UI strings into translation files so adding languages does not require rewriting components.
+39. **Support many languages (i18n / RTL)** *(Part 6 #26)* — Externalize UI strings into translation files so adding languages does not require rewriting components.
     - *Check / Fix:* Use an i18n library, CSS logical properties (`margin-inline-start`) for RTL support, and avoid concatenating translated sentences.
-38. **Add notification preferences** *(Part 6 #27)* — Let users choose which alerts arrive via email, push, SMS, or in-app (keeping critical security/billing alerts always enabled).
+40. **Add notification preferences** *(Part 6 #27)* — Let users choose which alerts arrive via email, push, SMS, or in-app (keeping critical security/billing alerts always enabled).
     - *Check / Fix:* Build a per-event × per-channel toggle table enforced server-side before dispatching messages.
-39. **Show who is editing right now** *(Part 6 #28)* — Display live presence indicators on collaborative records so two users do not accidentally overwrite each other's work.
+41. **Show who is editing right now** *(Part 6 #28)* — Display live presence indicators on collaborative records so two users do not accidentally overwrite each other's work.
     - *Check / Fix:* Track active viewers/editors via WebSocket/heartbeat TTL and show avatars or an "Editing now" warning badge.
 
 ---
