@@ -13,8 +13,8 @@ Fix slow queries and oversized assets early. Add Redis, CDNs, HTTP/3, and advanc
 
 ## Stage 1 — MVP / Day 1 (High-Impact, Low-Effort Wins)
 
-1. **Debounce the search box** *(Part 1 #2)* — Wait ~250–400ms after the user stops typing before firing a search API request.
-   - *Check / Fix:* Debounce search input handlers to cut wasted API calls and flicker.
+1. **Debounce the search box** *(Part 1 #2)* — Wait ~300ms after the user stops typing before firing a search request, skip queries under 2 characters, and cancel older in-flight calls (`AbortController`). Note: debounce runs on the client only — anyone can hit the API directly, so also cache popular searches and rate-limit the search API on the server. *(Debounce = wait until user stops, send last; Throttle = send first, block briefly.)*
+   - *Check / Fix:* Add ~300ms debounce, min length (2+ chars), and `AbortController` cancellation on search inputs; pair with server-side caching and rate limiting.
 2. **Lazy-load the images** *(Part 1 #3)* — Load off-screen images only when the user scrolls near them so the first paint is fast.
    - *Check / Fix:* Add `loading="lazy"` on below-the-fold images (keep hero/LCP image eager).
 3. **Convert photos to WebP** *(Part 1 #4)* — Modern formats like WebP/AVIF shrink image size dramatically with similar visual quality.
