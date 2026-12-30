@@ -1,6 +1,6 @@
 ---
 name: production-readiness-scalability
-version: 2.2.0
+version: 3.0.0
 description: >-
   Standalone 27-item production scalability checklist (Parts 1-7, Stages 2-3): job queues, worker autoscaling, idempotency, retries/backoff, object storage, API versioning, version column (optimistic locking), read-your-writes, stateless servers, horizontal scaling, load balancing, circuit breakers, autoscaling, read replicas, partitioning, backpressure, API gateway, WebSocket pub/sub, distributed locks, CQRS, sharding, transactional outbox, saga pattern, request coalescing, CDC, BFF. Audits read-only first and warns against over-engineering.
 ---
@@ -75,7 +75,22 @@ description: >-
 
 ---
 
+## Deep Verification Rules (Scalability Red Flags & Proof)
+- **Do NOT rush:** Check items in small batches (5–8 items per batch). Always distinguish **real current blockers** from **future over-engineering**.
+- **Concrete checks to run (read-only):**
+  - Search for **in-memory state** that breaks multi-instance scaling (RAM sessions, local `uploads/` writes, local cron jobs without locks, in-memory WebSocket maps).
+  - Check **critical writes & payments** for missing `Idempotency-Key`, missing DB transactions, and concurrent edit overwrite risk (missing `version` column / optimistic locking).
+  - Check **slow tasks inside HTTP requests** (emails, PDFs, imports, media processing) that belong in a queue.
+  - Check **external retries** for missing backoff/jitter, non-idempotent retries, or missing concurrency caps.
+  - **Honesty on Stage 3:** Do **not** recommend CQRS, sharding, CDC, saga, transactional outbox, or BFF unless you cite concrete evidence of current traffic, data size, or service count requiring it — mark `DEFER` with a 1-line reason.
+- **Evidence Gate (5 statuses):**
+  - `PASS` requires exact `file:line`, architecture config, or queue/DB check.
+  - `MISSING` = confirmed scaling risk for the selected stage.
+  - `UNVERIFIED` = cannot verify cloud scaling/replicas/load balancer/LB health probes from code alone.
+  - `N/A` / `DEFER` = genuinely not applicable or premature for current app size.
+
 ## Standalone Workflow (Audit First, Fix Only After Approval)
-1. **Audit (Read-Only):** Check every item for the chosen stage (default: Stage 1–2 for normal apps; Stage 3 only if requested or traffic justifies it). Report `PASS`, `MISSING`, `N/A`, or `DEFER`.
-2. **Wait for Approval:** List prioritized `MISSING` items with why they matter and the proposed fix. Do **not** edit code, install packages, run migrations, or touch infra until the user approves.
-3. **Fix & Verify:** Implement approved items cleanly using existing repo tools, run relevant checks/tests, and mark manual infra items as `UNVERIFIED (manual infra step)`.
+1. **Audit (Read-Only):** Work thoroughly in batches through the selected stage (default: Stage 2 light patterns; Stage 3 only if requested or justified by real traffic). Auto-continue through all batches without waiting for the user to say "next".
+2. **Report Practical Findings:** Include `PASS` (with proof), `MISSING`, `UNVERIFIED` (with reason), `N/A`/`DEFER`, and a **Top 5 Practical Scalability Improvements** list (exact file/flow + bottleneck + concrete before/after fix).
+3. **Wait for Approval:** Do **not** edit code, install packages, run migrations, or touch infra until the user approves.
+4. **Fix & Verify:** Implement approved fixes cleanly, verify with relevant tests/checks, and mark manual infra items as `UNVERIFIED (manual infra step)`.

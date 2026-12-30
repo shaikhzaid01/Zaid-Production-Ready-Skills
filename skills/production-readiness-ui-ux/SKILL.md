@@ -1,6 +1,6 @@
 ---
 name: production-readiness-ui-ux
-version: 2.2.0
+version: 3.0.0
 description: >-
   Standalone 41-item production UI/UX checklist (Parts 1-7, Stages 1-3): skeletons, CLS, responsive, container queries, 400% zoom reflow, empty/error states, form errors, click feedback, optimistic UI, dark mode, toasts, undo, design tokens, contrast, keyboard nav, dialog focus restore, breadcrumbs, reduced motion, deep links, Ctrl+K, saved views, i18n/RTL, notification prefs, drafts, offline mode, version history, inbox, live presence. Audits read-only first and asks permission before fixing.
 ---
@@ -108,7 +108,25 @@ Cover **Stage 1** core states and responsiveness on every screen. Add **Stage 2*
 
 ---
 
+## Deep Verification Rules (UI/UX Red Flags & Proof — NO CSS-Only `PASS`!)
+- **Do NOT rush:** Audit **one screen/flow at a time** in small batches (5–8 items per batch). Finish every applicable item before producing the final summary.
+- **Code reading is NOT enough for visual checks.** Whenever a live URL/dev server is available, open and inspect the **rendered UI** (browser/screenshot) at:
+  - Mobile (`375px`), Tablet (`768px`), Desktop (`1280px`), and **400% zoom reflow** (`~320px`).
+  - If you cannot run or open a live UI, **never** mark visual items (`responsive`, `CLS`, `contrast`, `alignment`, `transitions`, `400% zoom`) as `PASS` — mark them **`UNVERIFIED (no live browser preview)`**.
+- **Real-world visual & interaction red flags (check EVERY one):**
+  - **Images & media:** oversized/stretched/cut-off images, missing `max-width: 100%` / `object-cover` / explicit `aspect-ratio`, blurry thumbnails.
+  - **Layout & alignment:** horizontal scrollbar, overlapping text, misaligned icons/labels, inconsistent padding/spacing, elements not properly centered where expected.
+  - **Buttons & controls:** inconsistent height/radius/style across the same screen, weak tap targets (<44px on mobile), disabled button with no explanation, missing click/loading feedback.
+  - **Color & typography:** poor contrast, clashing/unbalanced colors, unreadable muted text or badges in light/dark mode.
+  - **Click & overlay behavior:** dropdowns/popovers/menus opening far away from the trigger button or clipped off-screen, modals not centered, missing `Esc` close, focus not restored after dialog closes.
+- **Evidence Gate (5 statuses):**
+  - `PASS` requires exact `file:line` **AND** live screenshot/browser observation for visual items.
+  - `MISSING` = confirmed visual, layout, UX, or accessibility defect (describe the exact element & what looks wrong).
+  - `UNVERIFIED` = could not inspect live rendered UI or real user flow (state why).
+  - `N/A` / `DEFER` = genuinely not applicable or later stage.
+
 ## Standalone Workflow (Audit First, Fix Only After Approval)
-1. **Audit (Read-Only):** Check every item for the chosen stage (default: Stage 1–2 for normal apps; Stage 3 only if requested or traffic justifies it). Report `PASS`, `MISSING`, `N/A`, or `DEFER`.
-2. **Wait for Approval:** List prioritized `MISSING` items with why they matter and the proposed fix. Do **not** edit code, install packages, run migrations, or touch infra until the user approves.
-3. **Fix & Verify:** Implement approved items cleanly using existing repo tools, run relevant checks/tests, and mark manual infra items as `UNVERIFIED (manual infra step)`.
+1. **Audit (Read-Only):** Work thoroughly in batches through the selected stage (default: Stage 1–2; Stage 3 if requested). Auto-continue through all batches without waiting for the user to say "next".
+2. **Report Practical Findings:** Include `PASS` (with proof), `MISSING`, `UNVERIFIED` (with reason), `N/A`/`DEFER`, and a **Top 5 Practical UI/UX Improvements** list (exact screen/element + what feels broken + concrete before/after fix).
+3. **Wait for Approval:** Do **not** edit code, install packages, or alter styles until the user approves.
+4. **Fix & Verify:** Implement approved fixes cleanly, re-check the live rendered UI (before/after screenshots when available), and mark untested visual states as `UNVERIFIED`.

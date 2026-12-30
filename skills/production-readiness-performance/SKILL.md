@@ -1,6 +1,6 @@
 ---
 name: production-readiness-performance
-version: 2.2.0
+version: 3.0.0
 description: >-
   Standalone 25-item production performance checklist (Parts 1-7, Stages 1-3): debounce, lazy-load, fetchpriority, WebP, pagination, N+1, indexes, Redis, Brotli, CDN, code splitting, Core Web Vitals budgets, unused JS/CSS removal, content-visibility, idle-time tasks, pooling, browser cache, parallel calls, virtual scroll, HTTP/3, ETags, batch writes, EXPLAIN ANALYZE. Audits read-only first and asks permission before fixing.
 ---
@@ -76,7 +76,21 @@ Fix slow queries and oversized assets early. Add Redis, CDNs, HTTP/3, and advanc
 
 ---
 
+## Deep Verification Rules (Performance Red Flags & Proof)
+- **Do NOT rush:** Check items in small batches (5–8 items per batch). Inspect real queries, loops, assets, bundles, and headers — never guess `PASS` from config files alone.
+- **Concrete checks to run (read-only where available):**
+  - **Images & media:** check real file sizes/formats (flag oversized PNG/JPG, missing `width`/`height`, `loading="lazy"` wrongly placed on hero/LCP image, missing `fetchpriority="high"`).
+  - **Search & API:** check debounce (~300ms), min 2 chars, `AbortController`, pagination caps, duplicate/waterfall `await` chains, and server-side rate-limit/cache.
+  - **Database:** trace ORM queries inside loops (N+1), unbounded `SELECT` calls, and missing indexes on real `WHERE`/`JOIN`/`ORDER BY` columns.
+  - **Bundle & delivery:** inspect build output/bundle sizes, unused JS/CSS, code splitting, and check `Cache-Control` / Brotli / HTTP/3 headers if live.
+- **Evidence Gate (5 statuses):**
+  - `PASS` requires exact `file:line`, measured file/bundle size, query plan, or HTTP header proof.
+  - `MISSING` = confirmed bottleneck, oversized asset, N+1 loop, or missing optimization.
+  - `UNVERIFIED` = cannot measure without live server, prod-like DB, CDN, or bundle build (state why).
+  - `N/A` / `DEFER` = genuinely not applicable or later stage.
+
 ## Standalone Workflow (Audit First, Fix Only After Approval)
-1. **Audit (Read-Only):** Check every item for the chosen stage (default: Stage 1–2 for normal apps; Stage 3 only if requested or traffic justifies it). Report `PASS`, `MISSING`, `N/A`, or `DEFER`.
-2. **Wait for Approval:** List prioritized `MISSING` items with why they matter and the proposed fix. Do **not** edit code, install packages, run migrations, or touch infra until the user approves.
-3. **Fix & Verify:** Implement approved items cleanly using existing repo tools, run relevant checks/tests, and mark manual infra items as `UNVERIFIED (manual infra step)`.
+1. **Audit (Read-Only):** Work thoroughly in batches through the selected stage (default: Stage 1–2; Stage 3 if requested). Auto-continue through all batches without waiting for the user to say "next".
+2. **Report Practical Findings:** Include `PASS` (with proof), `MISSING`, `UNVERIFIED` (with reason), `N/A`/`DEFER`, and a **Top 5 Practical Performance Improvements** list (exact file/query/asset + impact + concrete before/after fix).
+3. **Wait for Approval:** Do **not** edit code, install packages, run migrations, or touch infra until the user approves.
+4. **Fix & Verify:** Implement approved fixes cleanly, measure/verify the result where possible, and mark manual infra items (CDN, Brotli, HTTP/3) as `UNVERIFIED (manual infra step)`.

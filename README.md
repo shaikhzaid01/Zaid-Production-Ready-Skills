@@ -1,29 +1,36 @@
-# Zaid Production-Ready Skills (v2.2.0)
+# Zaid Production-Ready Skills (v3.0.0)
 
 A modular **176-item production readiness skill suite** (Parts 1–7) for AI coding agents (**Antigravity**, **Gemini CLI**, **Claude Code**, and any agent that supports `SKILL.md` skills).
 
-### What's New in v2.2.0
-- **Added Part 7 (+12 items → 176 total):**
-  - **Security (+3):** PKCE for OAuth/OIDC login, field-level permission / mass-assignment checks, unzipped size limits (zip-bomb protection).
-  - **Scalability (+3):** Worker autoscaling on queue growth, version column (optimistic locking), read-your-writes for replicas.
-  - **Reliability (+2):** Point-in-time recovery (PITR), end-to-end request deadlines.
-  - **Performance (+2):** `content-visibility: auto`, idle-time task scheduling (`requestIdleCallback`).
-  - **UI / UX (+2):** Container queries (`@container`), 400% zoom reflow testing (WCAG 2.1).
-- **Previous Releases:** v2.1.0 added Part 6 (+28 items) and fixed UTF-8 dashes; v2.0.0 split the suite into 6 standalone skills with **zero duplicate text**.
+### What's New in v3.0.0 (Deep Audit Overhaul)
+- **No More Rushed / Shallow Audits:** Master router now audits **one category at a time** (`1/5 Security` → `2/5 Reliability` → `3/5 Performance` → `4/5 UI/UX` → `5/5 Scalability`), in small batches (5–8 items), **automatically continuing** to the next category without waiting for you to type "next".
+- **Mandatory Evidence Gate (5 Statuses — Zero Fake `PASS`):** Added **`UNVERIFIED`**. A `PASS` is banned without concrete proof (`file:line`, command output, query/header check, or live browser screenshot).
+- **Category-Specific Deep Verification Rules:**
+  - **UI / UX:** Live browser/screenshot checks across `375px`, `768px`, `1280px`, and `400%` zoom (images, overflow, alignment, button consistency, colors/contrast, dropdown/modal open position, focus restore). No live UI = mandatory `UNVERIFIED`.
+  - **Security:** Route-by-route auth/RBAC/IDOR/field-allowlist checks + targeted pattern scans (secrets, raw SQL, CORS, cookies, unredacted logs, zip-bomb, SSRF).
+  - **Performance:** Real query loops (N+1), indexes, image sizes/formats, `fetchpriority="high"`, search debounce/abort/min-length, bundle size, headers.
+  - **Reliability:** Real timeouts, swallowed errors, `SIGTERM` shutdown, migrations, retries/DLQ, honest `UNVERIFIED` for live cloud backups/PITR/alerts.
+  - **Scalability:** In-memory state checks, idempotency, `version` column, slow tasks inside requests, honest `DEFER` for heavy Stage 3 patterns.
+- **Top 5 Practical Improvements:** Every audit now ends with the 5 highest-impact real-world before/after fixes (not just checkboxes).
+- **`/boost` Tip:** Added guidance to pair full audits with `/boost` in Antigravity for maximum multi-pass depth *(AI cannot auto-invoke `/boost` — user types it)*.
+- **Includes all 176 items (Parts 1–7)** including enhanced search debounce (300ms + min 2 chars + `AbortController` + cache + server rate-limit note).
 
 ---
 
-## How It Works (2-Step Flow)
+## How It Works (Deep Autonomous Flow)
 
 ```mermaid
 flowchart LR
-    A["Call full suite or 1 specific skill"] --> B["Step 1: Read-Only Audit\n(PASS / MISSING / N/A / DEFER)"]
-    B --> C["You approve which MISSING items to fix"]
-    C --> D["Step 2: Agent fixes & verifies approved items"]
+    A["Call full suite or 1 skill"] --> B["Audit 1 category at a time\n(small batches + proof)"]
+    B --> C["Auto-continue through\nall selected categories"]
+    C --> D["Report: PASS / MISSING /\nUNVERIFIED / N/A / DEFER +\nTop 5 Improvements"]
+    D --> E["You approve fixes"]
+    E --> F["Fix & verify"]
 ```
 
 - **Audit first (Read-Only):** Never edits code on its own.
-- **Fix only after approval:** Waits for your `yes`, then applies approved fixes cleanly and verifies them (marking manual infra items as `UNVERIFIED`).
+- **No fake `PASS`:** Every `PASS` needs proof; anything untested live is marked **`UNVERIFIED`**.
+- **Fix only after approval:** Waits for your `yes`, then applies approved fixes cleanly and re-verifies them.
 
 ---
 
@@ -119,13 +126,16 @@ Open a **new chat** after copying so your agent discovers the skills.
 
 > **Production Readiness Audit — Stage 2 (Pre-Launch)**
 > - **Stack detected:** Laravel + MySQL + Vite
-> - **Summary:** `14 PASS` · `9 MISSING` · `3 N/A` · `18 DEFER`
+> - **Summary:** `12 PASS` · `9 MISSING` · `5 UNVERIFIED` · `3 N/A` · `18 DEFER`
 >
-> **Missing (Prioritized)**
+> **Missing & Critical Findings (Prioritized)**
 >
-> | # | Item | Category | Stage | Why It Matters | Proposed Fix |
+> | # | Item | Category | Stage | Evidence / Red Flag | Proposed Fix |
 > |---:|---|---|---:|---|---|
-> | 1 | Rate limiting | Security | 1 | Blocks brute-force login attempts | Add `throttle` middleware on auth routes |
+> | 1 | Rate limiting | Security | 1 | `routes/api.php:18` — no `throttle` middleware on `/login` | Add `throttle:5,1` on auth routes |
+>
+> **Top 5 Practical Improvements**
+> 1. **`routes/api.php:18` (`/login`)** — Unlimited login attempts → Add `throttle:5,1` rate limiter.
 >
 > *Ready to fix the MISSING items above? Tell me which numbers to apply (or "all Stage 1").*
 

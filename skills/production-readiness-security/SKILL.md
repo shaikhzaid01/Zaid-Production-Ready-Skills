@@ -1,6 +1,6 @@
 ---
 name: production-readiness-security
-version: 2.2.0
+version: 3.0.0
 description: >-
   Standalone 44-item production security checklist (Parts 1-7, Stages 1-3): auth, Argon2id, PKCE, field-level permissions, secrets, RBAC, SQLi, rate limiting, cookies, CORS, log redaction, zip-bomb limits, SAST/DAST, SBOM, CSRF/CSP/SSRF, uploads, 2FA, RLS, webhooks, WAF, mTLS, audit logs, passkeys. Audits read-only first and asks permission before fixing.
 ---
@@ -114,7 +114,18 @@ Always address **Stage 1** items before launch. Defer **Stage 3** enterprise con
 
 ---
 
+## Deep Verification Rules (Security Red Flags & Proof)
+- **Do NOT rush:** Check items in small batches (5–8 items per batch). Finish every applicable item before producing the final summary.
+- **Inspect real routes & configs, not just one file:** Check *every* write/protected route for auth + RBAC + ownership (IDOR) + field allowlists (mass assignment like `role`, `is_admin`, `balance`).
+- **Run targeted pattern checks** where safe (read-only): hardcoded keys/secrets, raw SQL string interpolation, wildcard CORS (`*` with credentials), missing cookie flags, unredacted `console.log`/logger calls, unsafe HTML sinks (`innerHTML`, `dangerouslySetInnerHTML`), URL fetches from user input (SSRF), and archive extraction without size limits.
+- **Evidence Gate (5 statuses):**
+  - `PASS` requires exact `file:line`, config snippet, or command/header output. **Never** mark `PASS` just because an auth package is installed.
+  - `MISSING` = confirmed vulnerability, weak config, or unprotected route.
+  - `UNVERIFIED` = cannot verify in repo (e.g., WAF, DDoS, cloud IAM, key rotation, DAST/staging scans, live HTTPS/HSTS headers).
+  - `N/A` / `DEFER` = genuinely not applicable or later stage.
+
 ## Standalone Workflow (Audit First, Fix Only After Approval)
-1. **Audit (Read-Only):** Check every item for the chosen stage (default: Stage 1–2 for normal apps; Stage 3 only if requested or traffic justifies it). Report `PASS`, `MISSING`, `N/A`, or `DEFER`.
-2. **Wait for Approval:** List prioritized `MISSING` items with why they matter and the proposed fix. Do **not** edit code, install packages, run migrations, or touch infra until the user approves.
-3. **Fix & Verify:** Implement approved items cleanly using existing repo tools, run relevant checks/tests, and mark manual infra items as `UNVERIFIED (manual infra step)`.
+1. **Audit (Read-Only):** Work thoroughly in batches through the selected stage (default: Stage 1–2; Stage 3 if requested). Auto-continue through all batches without waiting for the user to say "next".
+2. **Report Practical Findings:** Include `PASS` (with proof), `MISSING`, `UNVERIFIED` (with reason), `N/A`/`DEFER`, and a **Top 5 Practical Security Improvements** list (exact route/file + concrete before/after fix).
+3. **Wait for Approval:** Do **not** edit code, install packages, run migrations, or touch infra until the user approves.
+4. **Fix & Verify:** Implement approved fixes cleanly, re-test the exact failing case, and mark manual infra items as `UNVERIFIED (manual infra step)`.

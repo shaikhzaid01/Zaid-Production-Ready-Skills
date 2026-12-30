@@ -1,6 +1,6 @@
 ---
 name: production-readiness-reliability
-version: 2.2.0
+version: 3.0.0
 description: >-
   Standalone 39-item production reliability checklist (Parts 1-7, Stages 1-3): backups, point-in-time recovery (PITR), timeouts, request deadlines, structured logging, tracing, error tracking, health checks, staging, feature flags, graceful shutdown, graceful degradation, expand-contract migrations, queue lag monitoring, DLQ, alerts, contract/load/chaos tests, synthetic monitoring, DR drills, nightly reconciliation, SLO, blue-green, RTO/RPO. Audits read-only first and asks permission before fixing.
 ---
@@ -104,7 +104,18 @@ Add **backups and timeouts** on Day 1. Add observability, health checks, and sta
 
 ---
 
+## Deep Verification Rules (Reliability Red Flags & Proof)
+- **Do NOT rush:** Check items in small batches (5–8 items per batch). Finish every applicable item before producing the final summary.
+- **Inspect real failure paths, not just happy paths:** Look for outgoing HTTP/SDK calls with **no timeout**, empty/swallowed `catch` blocks, missing `SIGTERM`/`SIGINT` shutdown, missing error boundaries on frontend routes, destructive migrations (no expand-contract), missing retry caps / DLQ configs, and unlogged critical failures.
+- **Honest infra boundary:** Never claim backups, PITR, uptime alerts, staging parity, DR drills, blue-green deploys, or failover work just because a doc or script exists. Unless actually verified against live config/restore proof, mark **`UNVERIFIED`**.
+- **Evidence Gate (5 statuses):**
+  - `PASS` requires exact `file:line`, config, or test/command output.
+  - `MISSING` = confirmed gap in code, tests, migrations, or error handling.
+  - `UNVERIFIED` = cannot verify from code alone (live cloud backups, PITR retention, alert delivery, real restore drills, staging runtime).
+  - `N/A` / `DEFER` = genuinely not applicable or later stage.
+
 ## Standalone Workflow (Audit First, Fix Only After Approval)
-1. **Audit (Read-Only):** Check every item for the chosen stage (default: Stage 1–2 for normal apps; Stage 3 only if requested or traffic justifies it). Report `PASS`, `MISSING`, `N/A`, or `DEFER`.
-2. **Wait for Approval:** List prioritized `MISSING` items with why they matter and the proposed fix. Do **not** edit code, install packages, run migrations, or touch infra until the user approves.
-3. **Fix & Verify:** Implement approved items cleanly using existing repo tools, run relevant checks/tests, and mark manual infra items as `UNVERIFIED (manual infra step)`.
+1. **Audit (Read-Only):** Work thoroughly in batches through the selected stage (default: Stage 1–2; Stage 3 if requested). Auto-continue through all batches without waiting for the user to say "next".
+2. **Report Practical Findings:** Include `PASS` (with proof), `MISSING`, `UNVERIFIED` (with reason), `N/A`/`DEFER`, and a **Top 5 Practical Reliability Improvements** list (exact file/flow + failure scenario + concrete fix).
+3. **Wait for Approval:** Do **not** edit code, install packages, run migrations, or touch infra until the user approves.
+4. **Fix & Verify:** Implement approved fixes cleanly, run relevant tests, and mark manual infra items as `UNVERIFIED (manual infra step)`.
