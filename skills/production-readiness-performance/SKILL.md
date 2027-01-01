@@ -1,11 +1,11 @@
 ---
 name: production-readiness-performance
-version: 3.0.0
+version: 3.1.0
 description: >-
-  Standalone 25-item production performance checklist (Parts 1-7, Stages 1-3): debounce, lazy-load, fetchpriority, WebP, pagination, N+1, indexes, Redis, Brotli, CDN, code splitting, Core Web Vitals budgets, unused JS/CSS removal, content-visibility, idle-time tasks, pooling, browser cache, parallel calls, virtual scroll, HTTP/3, ETags, batch writes, EXPLAIN ANALYZE. Audits read-only first and asks permission before fixing.
+  Standalone 27-item production performance checklist (Parts 1-8, Stages 1-3): debounce, lazy-load, fetchpriority, WebP, pagination, N+1, indexes, Redis, Brotli, CDN, code splitting, Core Web Vitals budgets, unused JS/CSS removal, content-visibility, idle-time tasks, transform/opacity animations, IndexedDB for big client data, pooling, browser cache, parallel calls, virtual scroll, HTTP/3, ETags, batch writes, EXPLAIN ANALYZE. Audits read-only first and asks permission before fixing.
 ---
 
-# Performance Checklist (25 Items)
+# Performance Checklist (27 Items)
 
 Fix slow queries and oversized assets early. Add Redis, CDNs, HTTP/3, and advanced optimizations when measurement shows they help.
 
@@ -58,21 +58,25 @@ Fix slow queries and oversized assets early. Add Redis, CDNs, HTTP/3, and advanc
     - *Check / Fix:* Add `content-visibility: auto` paired with `contain-intrinsic-size` on heavy below-the-fold sections (test scroll height and find-in-page).
 20. **Run small jobs in idle time** *(Part 7 #10)* — Keep clicks, typing, and scrolling snappy by deferring non-urgent client work until the browser main thread is idle.
     - *Check / Fix:* Schedule low-priority tasks (analytics batching, prefetching, formatting) with `requestIdleCallback` plus a safe fallback timeout.
+21. **Animate only with `transform` (and `opacity`)** *(Part 8 #7)* — Animating layout properties (`top`, `left`, `width`, `height`, `margin`) triggers expensive reflows and janky frames; `transform` and `opacity` run smoothly on the GPU compositor.
+    - *Check / Fix:* Audit CSS transitions/keyframes and JS animations; replace layout-triggering properties with `transform` and `opacity` (and respect `prefers-reduced-motion`).
 
 ---
 
 ## Stage 3 — Scale / Measured Optimizations
 
-21. **Add ETags to my API** *(Part 5 #19)* — Let clients send `If-None-Match` so unchanged resources return tiny `304 Not Modified` responses.
+22. **Add ETags to my API** *(Part 5 #19)* — Let clients send `If-None-Match` so unchanged resources return tiny `304 Not Modified` responses.
     - *Check / Fix:* Generate weak/strong ETags on cacheable GET endpoints and short-circuit matching requests.
-22. **Cancel outdated requests** *(Part 5 #20)* — If a user changes filters or navigates away, cancel stale API calls so old responses never overwrite new UI.
+23. **Cancel outdated requests** *(Part 5 #20)* — If a user changes filters or navigates away, cancel stale API calls so old responses never overwrite new UI.
     - *Check / Fix:* Pass `AbortController` signal into fetches and abort on unmount or new query.
-23. **Batch the database writes** *(Part 5 #21)* — Insert or update many rows in a single batched query instead of hundreds of individual round-trips.
+24. **Batch the database writes** *(Part 5 #21)* — Insert or update many rows in a single batched query instead of hundreds of individual round-trips.
     - *Check / Fix:* Use bulk insert/upsert methods in safe chunk sizes (e.g., 100–1000 rows per batch).
-24. **Run `EXPLAIN ANALYZE` on queries** *(Part 5 #22)* — Measure real DB query plans to catch sequential scans, bad joins, and slow sorts with proof.
+25. **Run `EXPLAIN ANALYZE` on queries** *(Part 5 #22)* — Measure real DB query plans to catch sequential scans, bad joins, and slow sorts with proof.
     - *Check / Fix:* Run `EXPLAIN ANALYZE` on your slowest endpoints (on staging/read replica) and optimize based on actual evidence.
-25. **Turn on HTTP/3** *(Part 6 #22)* — HTTP/3 (QUIC) cuts connection latency and handles packet loss much better on mobile networks.
+26. **Turn on HTTP/3** *(Part 6 #22)* — HTTP/3 (QUIC) cuts connection latency and handles packet loss much better on mobile networks.
     - *Check / Fix:* Enable HTTP/3 at your CDN or reverse proxy (with HTTP/2 fallback) and verify `alt-svc` response headers.
+27. **Keep big data in IndexedDB** *(Part 8 #8)* — Only when storing large datasets in the browser: `localStorage` is synchronous, blocks the main thread, and caps around ~5 MB, whereas `IndexedDB` is async and handles large offline/cached datasets smoothly.
+    - *Check / Fix:* Only needed if your app stores large client-side datasets; move heavy cached records/drafts out of `localStorage` into `IndexedDB` (never storing raw secrets/tokens).
 
 ---
 

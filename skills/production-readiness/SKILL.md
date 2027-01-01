@@ -1,15 +1,15 @@
 ---
 name: production-readiness
-version: 3.0.0
+version: 3.1.0
 description: >-
-  Master router for the 176-item production readiness suite (v3.0.0, Parts 1-7).
+  Master router for the 186-item production readiness suite (v3.1.0, Parts 1-8).
   Audits thoroughly one category at a time with strict proof rules (PASS,
   MISSING, UNVERIFIED, N/A, DEFER), auto-continues through all 5 categories
   without rushing or loading everything at once, reports practical real-world
   improvements, and waits for permission before applying any fixes.
 ---
 
-# Production Readiness Suite — Master Router (v3.0.0, 176 Items)
+# Production Readiness Suite — Master Router (v3.1.0, 186 Items)
 
 ## Deep Audit Rule: Take Your Time, One Category at a Time
 Do **NOT** load all 5 sibling skills at once and do **NOT** rush a 176-item summary in one shallow pass.
@@ -32,11 +32,11 @@ Each sibling skill lives next to this folder (`../<skill-name>/SKILL.md`) and ca
 
 | Order | Category | Skill Name | Path | Items |
 |---:|---|---|---|---:|
-| 1 | **Security** | `production-readiness-security` | `../production-readiness-security/SKILL.md` | 44 |
-| 2 | **Reliability** | `production-readiness-reliability` | `../production-readiness-reliability/SKILL.md` | 39 |
-| 3 | **Performance** | `production-readiness-performance` | `../production-readiness-performance/SKILL.md` | 25 |
-| 4 | **UI / UX** | `production-readiness-ui-ux` | `../production-readiness-ui-ux/SKILL.md` | 41 |
-| 5 | **Scalability** | `production-readiness-scalability` | `../production-readiness-scalability/SKILL.md` | 27 |
+| 1 | **Security** | `production-readiness-security` | `../production-readiness-security/SKILL.md` | 46 |
+| 2 | **Reliability** | `production-readiness-reliability` | `../production-readiness-reliability/SKILL.md` | 41 |
+| 3 | **Performance** | `production-readiness-performance` | `../production-readiness-performance/SKILL.md` | 27 |
+| 4 | **UI / UX** | `production-readiness-ui-ux` | `../production-readiness-ui-ux/SKILL.md` | 43 |
+| 5 | **Scalability** | `production-readiness-scalability` | `../production-readiness-scalability/SKILL.md` | 29 |
 
 *If a sibling skill file is missing because only `production-readiness` was installed, state clearly which skill folder is missing instead of guessing its items.*
 

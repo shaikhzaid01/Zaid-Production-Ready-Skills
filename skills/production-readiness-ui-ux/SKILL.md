@@ -1,11 +1,11 @@
 ---
 name: production-readiness-ui-ux
-version: 3.0.0
+version: 3.1.0
 description: >-
-  Standalone 41-item production UI/UX checklist (Parts 1-7, Stages 1-3): skeletons, CLS, responsive, container queries, 400% zoom reflow, empty/error states, form errors, click feedback, optimistic UI, dark mode, toasts, undo, design tokens, contrast, keyboard nav, dialog focus restore, breadcrumbs, reduced motion, deep links, Ctrl+K, saved views, i18n/RTL, notification prefs, drafts, offline mode, version history, inbox, live presence. Audits read-only first and asks permission before fixing.
+  Standalone 43-item production UI/UX checklist (Parts 1-8, Stages 1-3): skeletons, CLS, responsive, container queries, 400% zoom reflow, empty/error states, form errors, autofill, click feedback, optimistic UI, dark mode, toasts, undo, design tokens, contrast, keyboard nav, dialog focus restore, breadcrumbs, reduced motion, deep links, Ctrl+K, chart summaries, saved views, i18n/RTL, notification prefs, drafts, offline mode, version history, inbox, live presence. Audits read-only first and asks permission before fixing.
 ---
 
-# UI / UX Checklist (41 Items)
+# UI / UX Checklist (43 Items)
 
 Cover **Stage 1** core states and responsiveness on every screen. Add **Stage 2** polish before launch. Add **Stage 3** "Premium UI" features only where they genuinely help your users.
 
@@ -66,45 +66,49 @@ Cover **Stage 1** core states and responsiveness on every screen. Add **Stage 2*
     - *Check / Fix:* Mark flexible wrapper regions with `container-type: inline-size` and replace brittle viewport-only breakpoints with `@container` rules where components reuse across layouts.
 24. **Test my pages at 400% zoom** *(Part 7 #12)* — Ensure low-vision users can read and operate your app at 400% browser zoom (~320px CSS width) without overlapping text or horizontal scrolling (WCAG 2.1 Reflow).
     - *Check / Fix:* Zoom key pages to 400% (1280px viewport), fix fixed widths/heights and clipped modals/sticky headers, and verify all primary actions stay reachable.
+25. **Turn on autofill in my forms** *(Part 8 #10)* — Add proper `autocomplete` attributes so browsers and password managers fill login, signup, checkout, and profile forms accurately in one tap.
+    - *Check / Fix:* Set semantic `type`, `name`, `inputMode`, and standard `autocomplete` tokens (`email`, `username`, `current-password`, `new-password`, `one-time-code`, `name`, `tel`, `postal-code`) and never disable autofill on login forms.
 
 ---
 
 ## Stage 3 — Premium UI / Power-User Features
 
-25. **Add a `Ctrl+K` command palette** *(Part 4 #21)* — Give power users instant keyboard search to jump between pages and trigger actions.
+26. **Add a `Ctrl+K` command palette** *(Part 4 #21)* — Give power users instant keyboard search to jump between pages and trigger actions.
     - *Check / Fix:* Add a modal palette bound to `Cmd/Ctrl+K` with arrow-key navigation and fuzzy filtering.
-26. **Add an onboarding tour** *(Part 4 #22)* — Help first-time users understand the core flow quickly without overwhelming them with walls of text.
+27. **Add an onboarding tour** *(Part 4 #22)* — Help first-time users understand the core flow quickly without overwhelming them with walls of text.
     - *Check / Fix:* Build a short, skippable 2–4 step checklist/spotlight and remember completion per user.
-27. **Hide the advanced options** *(Part 4 #23)* — Progressive disclosure keeps default forms simple while tucking rare settings behind an "Advanced" toggle.
+28. **Hide the advanced options** *(Part 4 #23)* — Progressive disclosure keeps default forms simple while tucking rare settings behind an "Advanced" toggle.
     - *Check / Fix:* Collapse non-essential configuration into expandable sections with sensible defaults.
-28. **Autosave and restore drafts** *(Part 4 #24)* — Automatically save unfinished posts/forms locally (or server-side) and offer to restore after refresh/crash.
+29. **Autosave and restore drafts** *(Part 4 #24)* — Automatically save unfinished posts/forms locally (or server-side) and offer to restore after refresh/crash.
     - *Check / Fix:* Debounce draft writes (never storing secrets/passwords), show "Draft saved" status, and clear on submit.
-29. **Break long forms into steps** *(Part 4 #25)* — Split large forms into short, digestible steps with a progress indicator and per-step validation.
+30. **Break long forms into steps** *(Part 4 #25)* — Split large forms into short, digestible steps with a progress indicator and per-step validation.
     - *Check / Fix:* Group related fields into logical wizard steps while keeping back/next navigation safe.
-30. **Add filters to search** *(Part 4 #26)* — Let users narrow large datasets by status, date, category, or owner with clear active-filter chips and a "Reset" button.
+31. **Add filters to search** *(Part 4 #26)* — Let users narrow large datasets by status, date, category, or owner with clear active-filter chips and a "Reset" button.
     - *Check / Fix:* Mirror filters in URL query params so filtered views are shareable.
-31. **Add tooltips to the buttons** *(Part 4 #28)* — Label icon-only buttons clearly so users immediately understand what they do.
+32. **Add tooltips to the buttons** *(Part 4 #28)* — Label icon-only buttons clearly so users immediately understand what they do.
     - *Check / Fix:* Add accessible `aria-label` plus short hover/focus tooltips (never hiding critical instructions solely in hover).
-32. **Add bulk actions** *(Part 4 #29)* — Allow selecting multiple rows to delete, archive, export, or update status in one go.
+33. **Add bulk actions** *(Part 4 #29)* — Allow selecting multiple rows to delete, archive, export, or update status in one go.
     - *Check / Fix:* Add select-all/per-row checkboxes, a floating action bar, confirmation for destructive bulk actions, and server batch validation.
-33. **Show dates and money by country** *(Part 4 #30)* — Format dates, numbers, and currencies using the user's locale and correct timezone instead of hardcoded formats.
+34. **Show dates and money by country** *(Part 4 #30)* — Format dates, numbers, and currencies using the user's locale and correct timezone instead of hardcoded formats.
     - *Check / Fix:* Use standard `Intl.DateTimeFormat` / `Intl.NumberFormat` (keeping exact decimal math on backend).
-34. **Add an offline mode** *(Part 5 #23)* — Keep basic reading or queued drafts working when internet drops briefly, and show clear offline status.
+35. **Add an offline mode** *(Part 5 #23)* — Keep basic reading or queued drafts working when internet drops briefly, and show clear offline status.
     - *Check / Fix:* Detect network state, cache safe assets/reads (service worker/IndexedDB), and sync safely on reconnect.
-35. **Add a version history** *(Part 5 #26)* — Let users see past revisions of important documents/settings and restore an earlier version.
+36. **Add a version history** *(Part 5 #26)* — Let users see past revisions of important documents/settings and restore an earlier version.
     - *Check / Fix:* Store immutable snapshots with author/timestamp and provide diff preview + restore action.
-36. **Add a notification inbox** *(Part 5 #27)* — Collect important events in one in-app list with unread badge, mark-as-read, and link to the relevant item.
+37. **Add a notification inbox** *(Part 5 #27)* — Collect important events in one in-app list with unread badge, mark-as-read, and link to the relevant item.
     - *Check / Fix:* Persist notifications with read timestamps, pagination, and mute/preference controls.
-37. **Let users arrange the dashboard** *(Part 5 #28)* — Let power users reorder, hide, or resize widgets and save their layout.
+38. **Let users arrange the dashboard** *(Part 5 #28)* — Let power users reorder, hide, or resize widgets and save their layout.
     - *Check / Fix:* Persist widget layout JSON per user with a simple "Reset to default" option.
-38. **Add saved views to my tables** *(Part 6 #25)* — Let repeat users save custom combinations of filters, sort order, and visible columns for one-click access.
+39. **Add saved views to my tables** *(Part 6 #25)* — Let repeat users save custom combinations of filters, sort order, and visible columns for one-click access.
     - *Check / Fix:* Persist view presets per user/team (JSON config) with rename, default, and delete controls.
-39. **Support many languages (i18n / RTL)** *(Part 6 #26)* — Externalize UI strings into translation files so adding languages does not require rewriting components.
+40. **Support many languages (i18n / RTL)** *(Part 6 #26)* — Externalize UI strings into translation files so adding languages does not require rewriting components.
     - *Check / Fix:* Use an i18n library, CSS logical properties (`margin-inline-start`) for RTL support, and avoid concatenating translated sentences.
-40. **Add notification preferences** *(Part 6 #27)* — Let users choose which alerts arrive via email, push, SMS, or in-app (keeping critical security/billing alerts always enabled).
+41. **Add notification preferences** *(Part 6 #27)* — Let users choose which alerts arrive via email, push, SMS, or in-app (keeping critical security/billing alerts always enabled).
     - *Check / Fix:* Build a per-event × per-channel toggle table enforced server-side before dispatching messages.
-41. **Show who is editing right now** *(Part 6 #28)* — Display live presence indicators on collaborative records so two users do not accidentally overwrite each other's work.
+42. **Show who is editing right now** *(Part 6 #28)* — Display live presence indicators on collaborative records so two users do not accidentally overwrite each other's work.
     - *Check / Fix:* Track active viewers/editors via WebSocket/heartbeat TTL and show avatars or an "Editing now" warning badge.
+43. **Write a summary on every chart** *(Part 8 #9)* — Pair every chart or graph with a short, plain-language takeaway (and accessible text/table summary) so users and screen readers grasp the key trend immediately.
+    - *Check / Fix:* Add a 1-line insight caption above/below each chart plus `aria-label` / `aria-describedby` (or a toggleable data table) summarizing the headline numbers.
 
 ---
 
